@@ -81,16 +81,9 @@ The GitHub Actions pipeline runs the hook, checks JavaScript syntax and verifies
 
 Releases are versioned with [Conventional Commits](https://www.conventionalcommits.org/). Push commits to `master` using `feat:` for a minor release, `fix:` for a patch release, and `!` or `BREAKING CHANGE:` for a major release. Release Please opens a version and changelog pull request; merging it creates a GitHub release and publishes the package to npm.
 
-Configure npm Trusted Publishing for the `scaiffold` package with GitHub Actions, organization/user `MatheusF10`, repository `scaiffold`, and workflow filename `release.yml`. Allow the `npm publish` action in the trusted publisher settings. This uses OIDC, so no `NPM_TOKEN` is needed.
+Configure npm Trusted Publishing for the `scaiffold` package with GitHub Actions, organization/user `MatheusF10`, repository `scaiffold`, and workflow filename `release.yml`. Allow the `npm publish` action in the trusted publisher settings. `package.json` must also declare the matching GitHub `repository.url`. This uses OIDC, so no `NPM_TOKEN` is needed.
 
-For the first release, after pushing the workflow to `master`, push the `v1.0.0` tag from the commit whose package version is `1.0.0`:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The workflow verifies the tag matches `package.json`, creates a GitHub release and publishes to npm. Later releases are versioned by Release Please from Conventional Commits; its merged release pull request triggers validation and publishing.
+On the first push to `master`, if `scaiffold@1.0.0` is not yet on npm, the workflow automatically publishes it and creates the `v1.0.0` GitHub release. Later releases are versioned by Release Please from Conventional Commits; its merged release pull request triggers validation and publishing. The workflow verifies each release tag matches `package.json` before publishing.
 
 After a release is published, install and run the tool with:
 
