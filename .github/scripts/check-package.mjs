@@ -16,7 +16,7 @@ const requiredFiles = [
 ];
 const missingFiles = requiredFiles.filter((file) => !packagedFiles.has(file));
 const tagVersion = releaseTag?.replace(/^v/, '');
-const repositoryUrl = 'https://github.com/MatheusF10/scaiffold.git';
+const repositoryUrl = 'git+https://github.com/MatheusF10/scaiffold.git';
 
 if (packageJson.bin?.scaiffold !== 'bin/cli.mjs' || missingFiles.length) {
   console.error('The npm package is missing its scaiffold CLI entry point or required files.');

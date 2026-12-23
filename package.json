@@ -4,7 +4,7 @@
   "description": "A language-agnostic base for agentic software development",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MatheusF10/scaiffold.git"
+    "url": "git+https://github.com/MatheusF10/scaiffold.git"
   },
   "keywords": [
     "agentic-development",
