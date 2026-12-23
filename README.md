@@ -81,10 +81,9 @@ The GitHub Actions pipeline runs the hook, checks JavaScript syntax and verifies
 
 Releases are versioned with [Conventional Commits](https://www.conventionalcommits.org/). Push commits to `master` using `feat:` for a minor release, `fix:` for a patch release, and `!` or `BREAKING CHANGE:` for a major release. Release Please opens a version and changelog pull request; merging it creates a GitHub release and publishes the package to npm.
 
-Add these repository Actions secrets:
+Configure npm Trusted Publishing for the `scaiffold` package with GitHub Actions, organization/user `MatheusF10`, repository `scaiffold`, and workflow filename `release.yml`. Allow the `npm publish` action in the trusted publisher settings. This uses OIDC, so no `NPM_TOKEN` is needed.
 
-- `NPM_TOKEN`: an npm token with publish access to the package.
-- `RELEASE_PLEASE_TOKEN`: a GitHub token with contents read/write and pull requests read/write access. Release Please uses it so its version pull requests run the normal CI checks.
+The release workflow validates the version update after it is merged and before publishing.
 
 After a release is published, install and run the tool with:
 
