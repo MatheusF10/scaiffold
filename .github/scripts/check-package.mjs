@@ -6,6 +6,7 @@ if (!reportPath) throw new Error('Pass the path to the npm pack JSON report.');
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
 const report = readFileSync(reportPath, 'utf8').replace(/^\uFEFF/, '');
 const [{ files }] = JSON.parse(report);
+const releaseTag = process.env.RELEASE_TAG;
 const packagedFiles = new Set(files.map(({ path }) => path));
 const requiredFiles = [
   'bin/cli.mjs',
@@ -14,10 +15,16 @@ const requiredFiles = [
   '.agents/skills/scaiffold-build/SKILL.md',
 ];
 const missingFiles = requiredFiles.filter((file) => !packagedFiles.has(file));
+const tagVersion = releaseTag?.replace(/^v/, '');
 
 if (packageJson.bin?.scaiffold !== 'bin/cli.mjs' || missingFiles.length) {
   console.error('The npm package is missing its scaiffold CLI entry point or required files.');
   if (missingFiles.length) console.error(`Missing: ${missingFiles.join(', ')}`);
+  process.exit(1);
+}
+
+if (tagVersion && packageJson.version !== tagVersion) {
+  console.error(`Release tag ${releaseTag} does not match package version ${packageJson.version}.`);
   process.exit(1);
 }
 

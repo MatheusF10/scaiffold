@@ -83,7 +83,14 @@ Releases are versioned with [Conventional Commits](https://www.conventionalcommi
 
 Configure npm Trusted Publishing for the `scaiffold` package with GitHub Actions, organization/user `MatheusF10`, repository `scaiffold`, and workflow filename `release.yml`. Allow the `npm publish` action in the trusted publisher settings. This uses OIDC, so no `NPM_TOKEN` is needed.
 
-The release workflow validates the version update after it is merged and before publishing.
+For the first release, after pushing the workflow to `master`, push the `v1.0.0` tag from the commit whose package version is `1.0.0`:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow verifies the tag matches `package.json`, creates a GitHub release and publishes to npm. Later releases are versioned by Release Please from Conventional Commits; its merged release pull request triggers validation and publishing.
 
 After a release is published, install and run the tool with:
 
