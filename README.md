@@ -77,18 +77,6 @@ A commit is rejected when:
 
 The GitHub Actions pipeline runs the hook, checks JavaScript syntax and verifies the npm package contents on pull requests and pushes to `master`.
 
-## 📦 Releases
-
-Releases are versioned with [Conventional Commits](https://www.conventionalcommits.org/). Push commits to `master` using `feat:` for a minor release, `fix:` for a patch release, and `!` or `BREAKING CHANGE:` for a major release. Release Please opens a version and changelog pull request; merging it creates a GitHub release and publishes the package to npm.
-
-The first staged package must be approved on npm with 2FA before its real version becomes public. Then configure Trusted Publishing for `scaiffold` with GitHub Actions, organization/user `MatheusF10`, repository `scaiffold`, and workflow filename `release.yml`; allow direct `npm publish`. `package.json` must declare the matching GitHub `repository.url`. Subsequent releases are versioned by Release Please from Conventional Commits and published by the workflow with OIDC.
-
-After a release is published, install and run the tool with:
-
-```bash
-npx scaiffold --claude
-```
-
 ## 📁 Structure
 
 ```text
