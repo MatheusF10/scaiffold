@@ -1,0 +1,15 @@
+[
+  { "id": "name", "question": "What is the project called?" },
+  { "id": "purpose", "question": "What problem does it solve?" },
+  { "id": "users", "question": "Who uses it?" },
+  { "id": "stack", "question": "Which language, version, framework and kind of application?" },
+  { "id": "structure", "question": "How is the code organised (layers, modules, folders)?" },
+  { "id": "flows", "question": "Which are the main flows?" },
+  { "id": "integrations", "question": "Which external systems does it depend on? No credentials." },
+  { "id": "standards", "question": "Which coding standards must be followed, and what must be avoided?" },
+  { "id": "testing", "question": "How is it tested, beyond one test per spec scenario?" },
+  { "id": "security", "question": "Which security or data protection constraints apply?" },
+  { "id": "quality", "question": "Which linter, formatter and type checker will it use?" },
+  { "id": "boundaries", "question": "Which dependencies between layers or modules are forbidden, and which tool checks that?" },
+  { "id": "commands", "question": "Which shell commands build, lint, check types and boundaries, and test it? They run on every commit." }
+]

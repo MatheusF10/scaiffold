@@ -1,0 +1,4 @@
+{
+  "architecture": { "file": ".agents/context/ARCHITECTURE.md", "folder": ".agents/context/architecture" },
+  "rules": { "file": ".agents/context/RULES.md", "folder": ".agents/context/rules" }
+}

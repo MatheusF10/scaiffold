@@ -1,0 +1,4 @@
+# Keep LF line endings, also on Windows: the hook is a shell script and fails with CRLF.
+.agents/hooks/* text eol=lf
+.agents/**/*.mjs text eol=lf
+.agents/**/*.md text eol=lf

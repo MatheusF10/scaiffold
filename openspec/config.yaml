@@ -1,0 +1,65 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+
+# Set by the scaffold: what every artifact must take into account.
+context: |
+  Write all artifacts in English.
+  Before creating any artifact, read ARCHITECTURE.md and RULES.md in
+  .agents/context/, then only the referenced files the change needs.
+  Do not repeat their content in the artifacts.
+
+# Set by the scaffold: build from well defined components, not all at once.
+rules:
+  proposal:
+    - Keep the change small enough to review in one sitting; split it otherwise
+    - State what is out of scope
+    - List the components added or changed; if there are any, design.md is required
+  design:
+    - For each component, give its responsibility, public interface and dependencies
+    - Reuse or extend existing components before creating new ones
+  tasks:
+    - Group tasks by component, ordered so that dependencies are built first
+    - Each component includes the tests that prove it works
+
+# Set by the scaffold: guidance for implementing and archiving a change.
+operations:
+  apply:
+    guidance:
+      - Comply with .agents/context/RULES.md
+      - Build one component at a time and run its checks before starting the next
+      - If the design proves wrong, stop and update it before continuing
+  archive:
+    guidance:
+      - Document each new or changed component in .agents/context/architecture/<component>.md, with Responsibility, Interface and Constraints, and reference it in ARCHITECTURE.md
+      - If the change involved a decision, record it as described in AGENTS.md

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Tools used by the scaffold. Kept here so the project root stays untouched.",
+  "devDependencies": { "@fission-ai/openspec": "2.4.2" }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "scaiffold",
+  "version": "1.0.0",
+  "description": "A language-agnostic base for agentic software development",
+  "keywords": [
+    "agentic-development",
+    "agentic-software-development",
+    "ai-coding",
+    "openspec",
+    "scaffold",
+    "sdd",
+    "spec-driven-development"
+  ],
+  "type": "module",
+  "bin": { "scaiffold": "bin/cli.mjs" },
+  "engines": { "node": ">=22.20.0" },
+  "publishConfig": { "access": "public" },
+  "files": [
+    "bin",
+    "docs/banner.svg",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "openspec/config.yaml",
+    ".agents/package.json",
+    ".agents/scripts",
+    ".agents/config",
+    ".agents/hooks",
+    ".agents/skills/scaiffold-*/**",
+    ".agents/context/ARCHITECTURE.md",
+    ".agents/context/RULES.md"
+  ]
+}
