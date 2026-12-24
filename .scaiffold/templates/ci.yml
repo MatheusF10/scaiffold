@@ -1,0 +1,23 @@
+# The commit checks again, on the server: a local hook can be skipped and is not
+# enabled in a fresh clone.
+name: scaiffold
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.20.0
+      - run: npm ci --prefix .scaiffold
+      # Install here the toolchain and dependencies your commands need.
+      - run: sh .scaiffold/hooks/pre-commit

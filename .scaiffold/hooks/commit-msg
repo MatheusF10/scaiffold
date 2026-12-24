@@ -1,0 +1,3 @@
+#!/bin/sh
+# Only for this repository: the installer copies pre-commit alone.
+node .github/pipelines/check-commit-message.mjs "$1"

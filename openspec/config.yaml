@@ -36,7 +36,7 @@ skillsScope: project
 context: |
   Write all artifacts in English.
   Before creating any artifact, read ARCHITECTURE.md and RULES.md in
-  .agents/context/, then only the referenced files the change needs.
+  .scaiffold/context/, then only the referenced files the change needs.
   Do not repeat their content in the artifacts.
 
 # Set by the scaffold: build from well defined components, not all at once.
@@ -44,22 +44,28 @@ rules:
   proposal:
     - Keep the change small enough to review in one sitting; split it otherwise
     - State what is out of scope
-    - List the components added or changed; if there are any, design.md is required
+    - 'Under "## Out of Scope", state what is left out'
+    - 'Under "## Components", list each one as "- `kebab-name` (added|changed|removed): purpose", or write "None"; if there are any, design.md is required'
   design:
-    - For each component, give its responsibility, public interface and dependencies
+    - 'Under "## Components", give each one a "### kebab-name" section with "- Responsibility:", "- Interface:" and "- Dependencies:"'
     - Reuse or extend existing components before creating new ones
+    - 'Under "## Security Impact", state it: inputs, access control, sensitive data and dependencies, or why there is none'
   tasks:
-    - Group tasks by component, ordered so that dependencies are built first
+    - 'Group tasks by component under "## <number>. <kebab-name>", ordered so that dependencies are built first'
     - Each component includes the tests that prove it works
+    - 'The test of a spec scenario has "Scenario: <name>" in its name or in a comment'
+    - Security measures in the design have tasks and tests of their own
 
 # Set by the scaffold: guidance for implementing and archiving a change.
 operations:
   apply:
     guidance:
-      - Comply with .agents/context/RULES.md
+      - Comply with .scaiffold/context/RULES.md
       - Build one component at a time and run its checks before starting the next
+      - Before asking for review, check the change against the Security rules and report anything unmet
       - If the design proves wrong, stop and update it before continuing
   archive:
     guidance:
-      - Document each new or changed component in .agents/context/architecture/<component>.md, with Responsibility, Interface and Constraints, and reference it in ARCHITECTURE.md
+      - 'Document each new or changed component in .scaiffold/context/architecture/<component>.md, with "## Responsibility", "## Interface" and "## Constraints", and reference it in ARCHITECTURE.md'
+      - Delete the document of each removed component
       - If the change involved a decision, record it as described in AGENTS.md

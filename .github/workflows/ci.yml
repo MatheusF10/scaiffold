@@ -3,15 +3,15 @@ name: CI
 on:
   pull_request:
     branches: [master]
-  push:
-    branches: [master]
+  # Also run by release.yml on every push to master.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -22,15 +22,7 @@ jobs:
         with:
           node-version: 22.20.0
           cache: npm
-          cache-dependency-path: .agents/package-lock.json
-      - run: npm ci --prefix .agents
-      - run: sh .agents/hooks/pre-commit
-      - name: Check JavaScript syntax
-        run: |
-          node --check bin/cli.mjs
-          find .agents/scripts -type f -name '*.mjs' -exec node --check {} \;
-          node --check .github/scripts/check-package.mjs
-      - name: Check npm package contents
-        run: |
-          npm pack --dry-run --json > "$RUNNER_TEMP/npm-pack.json"
-          node .github/scripts/check-package.mjs "$RUNNER_TEMP/npm-pack.json"
+          cache-dependency-path: |
+            package-lock.json
+            .scaiffold/package-lock.json
+      - run: sh .github/pipelines/validate.sh

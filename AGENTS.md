@@ -9,12 +9,12 @@ Project map for agents. Keep it short: pointers only, plus what cannot be inferr
 
 ## Where things live
 
-Project knowledge, in `.agents/context/`:
+Project knowledge, in `.scaiffold/context/`:
 
 - `ARCHITECTURE.md`: purpose, flows and integrations. Read before designing or changing the structure.
 - `RULES.md`: coding standards, testing and security. Read before writing or reviewing code.
 
-The paths are defined in `.agents/config/paths.json`.
+The paths are defined in `.scaiffold/config/paths.json`.
 
 Behaviour, in `openspec/`:
 
@@ -40,7 +40,7 @@ Do not read `openspec/changes/archive/` unless explicitly asked: it is history, 
 
 ## Skills and agents
 
-Under `.agents/`, edit only the sources in `skills/` and `agents/`, named `scaiffold-*` (create agents with `/scaiffold-agent`), then run `node .agents/scripts/setup.mjs <tool>`. The copies in tool folders are generated.
+Under `.scaiffold/`, edit only the sources in `skills/` and `agents/`, named `scaiffold-*` (create agents with `/scaiffold-agent`), then run `node .scaiffold/scripts/setup.mjs`. The copies in tool folders are generated.
 
 ## Checks
 

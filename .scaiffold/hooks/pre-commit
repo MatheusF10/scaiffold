@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs on every commit. A failing step rejects the commit.
+# Enable once per clone: git config core.hooksPath .scaiffold/hooks
+
+# Stop at the first command that fails.
+set -e
+
+# Keep OpenSpec from sending usage data.
+export OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1
+
+# The checks below read the disk: warn when it differs from what is committed.
+node .scaiffold/scripts/staged.mjs
+
+# Documentation and structure must be in sync.
+node .scaiffold/scripts/check.mjs
+
+# Specs and changes must be valid. The output is only shown on failure.
+out=$(node .scaiffold/scripts/openspec.mjs validate --all --strict --no-interactive 2>&1) || { echo "$out"; exit 1; }
+
+# Project build, lint and test commands.
+# _Pending: commands_

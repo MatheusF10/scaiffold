@@ -13,25 +13,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22.20.0
-          cache: npm
-          cache-dependency-path: .agents/package-lock.json
-      - run: npm ci --prefix .agents
-      - run: sh .agents/hooks/pre-commit
-      - name: Check JavaScript syntax
-        run: |
-          node --check bin/cli.mjs
-          find .agents/scripts -type f -name '*.mjs' -exec node --check {} \;
-          node --check .github/scripts/check-package.mjs
-      - name: Check npm package contents
-        run: |
-          npm pack --dry-run --json > "$RUNNER_TEMP/npm-pack.json"
-          node .github/scripts/check-package.mjs "$RUNNER_TEMP/npm-pack.json"
+    uses: ./.github/workflows/ci.yml
 
   release-please:
     needs: validate
@@ -70,7 +52,5 @@ jobs:
       - name: Verify package version and contents
         env:
           RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
-        run: |
-          npm pack --dry-run --json > "$RUNNER_TEMP/npm-pack.json"
-          node .github/scripts/check-package.mjs "$RUNNER_TEMP/npm-pack.json"
+        run: sh .github/pipelines/verify-package.sh
       - run: npm publish --access public

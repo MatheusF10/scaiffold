@@ -1,4 +1,8 @@
 # Keep LF line endings, also on Windows: the hook is a shell script and fails with CRLF.
-.agents/hooks/* text eol=lf
-.agents/**/*.mjs text eol=lf
-.agents/**/*.md text eol=lf
+.scaiffold/hooks/* text eol=lf
+.scaiffold/**/*.mjs text eol=lf
+.scaiffold/**/*.md text eol=lf
+# The formatter expects LF.
+*.mjs text eol=lf
+.github/pipelines/*.sh text eol=lf
+*.json text eol=lf

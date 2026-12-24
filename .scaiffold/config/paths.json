@@ -1,0 +1,4 @@
+{
+  "architecture": { "file": ".scaiffold/context/ARCHITECTURE.md", "folder": ".scaiffold/context/architecture" },
+  "rules": { "file": ".scaiffold/context/RULES.md", "folder": ".scaiffold/context/rules" }
+}

@@ -1,0 +1,13 @@
+{
+  "names": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "LICENSE.md",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "folders": [".agents", ".claude", ".github", ".scaiffold", "docs", "openspec"]
+}

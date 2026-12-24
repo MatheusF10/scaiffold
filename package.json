@@ -16,21 +16,35 @@
     "spec-driven-development"
   ],
   "type": "module",
-  "bin": { "scaiffold": "bin/cli.mjs" },
-  "engines": { "node": ">=22.20.0" },
-  "publishConfig": { "access": "public" },
+  "bin": {
+    "scaiffold": "bin/cli.mjs"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "bin",
     "docs/banner.svg",
     "AGENTS.md",
-    "CLAUDE.md",
     "openspec/config.yaml",
-    ".agents/package.json",
-    ".agents/scripts",
-    ".agents/config",
-    ".agents/hooks",
-    ".agents/skills/scaiffold-*/**",
-    ".agents/context/ARCHITECTURE.md",
-    ".agents/context/RULES.md"
-  ]
+    ".scaiffold/package.json",
+    ".scaiffold/package-lock.json",
+    ".scaiffold/scripts",
+    ".scaiffold/config",
+    ".scaiffold/hooks/pre-commit",
+    ".scaiffold/templates",
+    ".scaiffold/skills/scaiffold-*/**",
+    ".scaiffold/context/ARCHITECTURE.md",
+    ".scaiffold/context/RULES.md"
+  ],
+  "scripts": {
+    "check": "biome check .",
+    "fix": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
 }
