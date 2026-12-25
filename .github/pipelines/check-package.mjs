@@ -2,11 +2,17 @@
 //   node .github/pipelines/check-package.mjs <npm pack --json report>
 
 import { readFileSync } from 'node:fs';
-import { filesIn, isTestFile, read } from '../../.scaiffold/scripts/lib/files.mjs';
-import { CI_TEMPLATE, OPENSPEC_CONFIG, skillsIn, TEMPLATE } from '../../bin/template.mjs';
+import { relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { withBuild } from '../../scripts/build.mjs';
+import { filesIn, read } from '../../src/utils/files.mjs';
 
-const CLI_PATH = 'bin/cli.mjs';
+const CLI_PATH = 'dist/tool/cli/cli.mjs';
 const REPOSITORY_URL = 'git+https://github.com/MatheusF10/scaiffold.git';
+
+// The only files allowed besides the build: those npm always adds, and the
+// banner of the README.
+const OTHER_FILES = ['package.json', 'README.md', 'LICENSE', 'LICENSE.md', 'docs/banner.svg'];
 
 // Returns the paths of the files listed in the npm pack report.
 function packagedFilesIn(reportPath) {
@@ -14,24 +20,27 @@ function packagedFilesIn(reportPath) {
   const report = readFileSync(reportPath, 'utf8').replace(/^\uFEFF/, '');
   const [{ files }] = JSON.parse(report);
 
-  return new Set(files.map(({ path }) => path));
+  return files.map(({ path }) => path);
 }
 
-// Everything the CLI runs or copies must be in the package.
-function contentErrors(packagedFiles) {
+// Returns what the build of the current sources holds.
+function builtFiles() {
+  return withBuild('.', (folder) =>
+    filesIn(folder).map((file) => `dist/${relative(folder, file).replaceAll('\\', '/')}`),
+  );
+}
+
+// The package holds the whole build and nothing outside what is allowed, so
+// that no workspace file, test or leftover of an older build gets published.
+export function contentErrors(packagedFiles, built) {
   const errors = [];
 
-  const skills = skillsIn('.');
-  if (!skills.length) errors.push('No skills found in .scaiffold/skills.');
+  const missing = built.filter((file) => !packagedFiles.includes(file));
+  if (missing.length) errors.push(`The npm package is missing: ${missing.join(', ')}`);
 
-  const requiredFiles = ['bin', ...TEMPLATE, CI_TEMPLATE, OPENSPEC_CONFIG, ...skills]
-    .flatMap(filesIn)
-    .filter((file) => !isTestFile(file));
-  const missingFiles = requiredFiles.filter((file) => !packagedFiles.has(file));
-  if (missingFiles.length) errors.push(`The npm package is missing: ${missingFiles.join(', ')}`);
-
-  const testFiles = [...packagedFiles].filter(isTestFile);
-  if (testFiles.length) errors.push(`The npm package must not hold tests: ${testFiles.join(', ')}`);
+  const allowed = new Set([...built, ...OTHER_FILES]);
+  const unexpected = packagedFiles.filter((file) => !allowed.has(file));
+  if (unexpected.length) errors.push(`The npm package must not hold: ${unexpected.join(', ')}`);
 
   return errors;
 }
@@ -55,15 +64,19 @@ function metadataErrors() {
   return errors;
 }
 
-const reportPath = process.argv[2];
-if (!reportPath) throw new Error('Pass the path to the npm pack JSON report.');
+// Reports every problem of the package described by the report.
+function main(reportPath) {
+  if (!reportPath) throw new Error('Pass the path to the npm pack JSON report.');
 
-const packagedFiles = packagedFilesIn(reportPath);
-const errors = [...contentErrors(packagedFiles), ...metadataErrors()];
+  const packagedFiles = packagedFilesIn(reportPath);
+  const errors = [...contentErrors(packagedFiles, builtFiles()), ...metadataErrors()];
 
-if (errors.length) {
-  console.error(errors.join('\n'));
-  process.exit(1);
+  if (errors.length) {
+    console.error(errors.join('\n'));
+    process.exit(1);
+  }
+
+  console.log(`Verified scaiffold CLI and ${packagedFiles.length} packaged files.`);
 }
 
-console.log(`Verified scaiffold CLI and ${packagedFiles.size} packaged files.`);
+if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) main(process.argv[2]);

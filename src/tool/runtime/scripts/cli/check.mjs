@@ -11,7 +11,7 @@
 // messages, empty when there is nothing wrong.
 
 import { loadRules } from '../commit/load-rules.mjs';
-import { ROOT } from '../lib/files.mjs';
+import { ROOT } from '../lib/root.mjs';
 
 process.chdir(ROOT);
 

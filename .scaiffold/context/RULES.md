@@ -24,24 +24,38 @@ Only what the agent cannot infer from the code. Whatever a linter or formatter c
 - Add only maintained dependencies, with pinned versions and no known high severity vulnerabilities.
 - Do not weaken a security control to make something work: stop and ask.
 
-_Pending: security_
+- scaiffold collects no user data, and the usage data of the tools it runs is turned off.
+- The scripts delete only fixed paths inside the project, never one taken from input.
+- The published package holds only the files the installer needs, never this repository's own workspace.
+- Releases are published with npm trusted publishing: no npm token is stored.
 
-Vulnerability scanners: _Pending: scanners_
+Vulnerability scanners: npm audit checks the dependencies for high severity vulnerabilities. There is no code scanner yet.
 
 ## Testing
 
 - Every spec scenario has a test, with `Scenario: <name>` in its name or in a comment.
 - Do not disable or weaken a test to make it pass.
 
-_Pending: testing_
+- Tests use `node:test` and sit next to what they test; there is no root test folder.
+- Tests that need a repository create a temporary one and remove it afterwards.
+- `npm test` runs them, and `.github/pipelines/validate.sh` runs them on pull requests and pushes to `master`, together with the other checks.
 
 ## Language and stack
 
-_Pending: standards_
+- Commit messages follow Conventional Commits.
+- Scripts work on Windows, macOS and Linux, with LF line endings.
+- Never overwrite a file the user's project already has.
+- The scaffold stays language-agnostic: nothing installed assumes the user's stack.
 
-Quality tools: _Pending: quality_
+Quality tools: Biome is the linter and formatter. There is no type checker yet; the TypeScript 7 compiler will check types after the migration.
 
-Dependency boundaries: _Pending: boundaries_
+Dependency boundaries:
+
+- `utils/` imports nothing from `tool/` or `template/`.
+- `tool/runtime/` imports nothing from `tool/cli/`: installed projects do not have it.
+- `tool/cli/` imports shared code from `utils/`, not from `tool/runtime/`.
+- Nothing imports code from `template/`: it holds the blank files only.
+- No tool checks this yet.
 
 Build, lint and test commands are in `.scaiffold/hooks/commands.sh`.
 
