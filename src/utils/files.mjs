@@ -3,10 +3,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 // The posix variant keeps "/" on Windows, so paths compare equal to paths.json.
 import { join } from 'node:path/posix';
-import { fileURLToPath } from 'node:url';
-
-// Root of the repository. The scripts move there: all paths are relative to it.
-export const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
 // Tests sit next to what they test, but are not part of the scaffold.
 export function isTestFile(file) {

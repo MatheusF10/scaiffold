@@ -11,8 +11,9 @@ npm run dev -- claude   # or codex, copilot
 
 ## 📁 Layout
 
-- `src/cli/`: the installer.
-- `src/runtime/`: the code installed into projects under `.scaiffold/`.
+- `src/utils/`: helpers shared by the installer and the installed scripts.
+- `src/tool/cli/`: the installer.
+- `src/tool/runtime/`: the code installed into projects under `.scaiffold/`.
 - `src/template/`: the blank files a new project starts from.
 - `scripts/`: build and self-install, only for this repository.
 - `dist/`: built from `src/`, the only code published to npm. Not versioned.

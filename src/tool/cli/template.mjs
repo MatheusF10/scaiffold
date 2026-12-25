@@ -1,14 +1,14 @@
 // What the CLI copies, shared with the self-install and the package check so
 // they cannot drift. Installed paths are relative to the project's root; source
-// paths are relative to the folder holding cli/, runtime/ and template/, which
-// is src/ here and dist/ in the package.
+// paths are relative to a built folder, which holds tool/ and template/: dist/
+// in the package.
 
 import { cpSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { isTestFile, read } from '../runtime/scripts/lib/files.mjs';
-import { ours } from '../runtime/scripts/lib/tools.mjs';
+import { isTestFile, read } from '../../utils/files.mjs';
+import { ours } from '../../utils/tools.mjs';
 
-// The tool-owned files: runtime/<path> goes to .scaiffold/<path>. Skills are
+// The tool-owned files: tool/runtime/<path> goes to .scaiffold/<path>. Skills are
 // listed by skillsIn, because a project may have skills of its own there.
 export const RUNTIME = ['package.json', 'package-lock.json', 'scripts', 'config', 'hooks/pre-commit'];
 
@@ -25,20 +25,20 @@ export const OPENSPEC_CONFIG = 'openspec/config.yaml';
 
 // The workflow that --ci installs, and where it goes. This repository has its
 // own workflows, so the template is kept apart from them.
-export const CI_TEMPLATE = 'cli/ci.yml';
+export const CI_TEMPLATE = 'tool/cli/ci.yml';
 export const CI_WORKFLOW = '.github/workflows/scaiffold.yml';
 
-// Returns the paths of our skills, inside runtime/ or inside .scaiffold/.
+// Returns the paths of our skills, inside tool/runtime/ or inside .scaiffold/.
 export function skillsIn(folder) {
   return ours(`${folder}/skills`).map((name) => `skills/${name}`);
 }
 
 // Returns where each file or folder of the scaffold comes from and goes to.
 function installedItems(root) {
-  const runtime = [...RUNTIME, ...skillsIn(`${root}/runtime`)];
+  const runtime = [...RUNTIME, ...skillsIn(`${root}/tool/runtime`)];
 
   return [
-    ...runtime.map((path) => [`runtime/${path}`, `.scaiffold/${path}`]),
+    ...runtime.map((path) => [`tool/runtime/${path}`, `.scaiffold/${path}`]),
     ...TEMPLATE.map((path) => [`template/${path}`, path]),
   ];
 }

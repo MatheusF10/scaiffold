@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { build } from '../../../scripts/build.mjs';
 import { addWorkflow, CI_TEMPLATE, CI_WORKFLOW, copyTemplate } from './template.mjs';
 
-const SOURCE = fileURLToPath(new URL('..', import.meta.url));
+// Installs from a build, as the package does.
+const REPOSITORY = fileURLToPath(new URL('../../..', import.meta.url));
+const SOURCE = mkdtempSync(join(tmpdir(), 'scaiffold-'));
+build(REPOSITORY, SOURCE);
+after(() => rmSync(SOURCE, { recursive: true, force: true }));
 
 // Moves to an empty folder until the test ends.
 function enterEmptyProject(context) {
@@ -46,6 +51,9 @@ test('Scenario: Install in an empty project', (context) => {
     '.scaiffold/hooks/pre-commit',
     '.scaiffold/config/paths.json',
     '.scaiffold/scripts/cli/setup.mjs',
+    '.scaiffold/scripts/lib/files.mjs',
+    '.scaiffold/scripts/lib/tools.mjs',
+    '.scaiffold/scripts/lib/root.mjs',
     '.scaiffold/skills/scaiffold-setup/SKILL.md',
     '.scaiffold/package.json',
     '.scaiffold/package-lock.json',

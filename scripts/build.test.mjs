@@ -25,28 +25,41 @@ function write(root, file, content = '') {
 
 test('Scenario: Test files stay out', (context) => {
   const root = temporaryFolder(context);
-  write(root, 'src/cli/cli.mjs');
-  write(root, 'src/cli/cli.test.mjs');
-  write(root, 'src/runtime/scripts/repository.test-helper.mjs');
+  write(root, 'src/tool/cli/cli.mjs');
+  write(root, 'src/tool/cli/cli.test.mjs');
+  write(root, 'src/tool/runtime/scripts/repository.test-helper.mjs');
+  write(root, 'src/utils/files.mjs');
+  write(root, 'src/utils/files.test.mjs');
 
   build(root);
 
-  assert.ok(existsSync(join(root, 'dist/cli/cli.mjs')));
-  assert.ok(!existsSync(join(root, 'dist/cli/cli.test.mjs')));
-  assert.ok(!existsSync(join(root, 'dist/runtime/scripts/repository.test-helper.mjs')));
+  assert.ok(existsSync(join(root, 'dist/tool/cli/cli.mjs')));
+  assert.ok(!existsSync(join(root, 'dist/tool/cli/cli.test.mjs')));
+  assert.ok(!existsSync(join(root, 'dist/tool/runtime/scripts/repository.test-helper.mjs')));
+  assert.ok(!existsSync(join(root, 'dist/tool/runtime/scripts/lib/files.test.mjs')));
+});
+
+test('the shared helpers are also put next to the installed scripts', (context) => {
+  const root = temporaryFolder(context);
+  write(root, 'src/utils/files.mjs');
+
+  build(root);
+
+  assert.ok(existsSync(join(root, 'dist/utils/files.mjs')));
+  assert.ok(existsSync(join(root, 'dist/tool/runtime/scripts/lib/files.mjs')));
 });
 
 test('Scenario: Removed source', (context) => {
   const root = temporaryFolder(context);
-  write(root, 'src/cli/kept.mjs');
-  write(root, 'src/cli/removed.mjs');
+  write(root, 'src/utils/kept.mjs');
+  write(root, 'src/utils/removed.mjs');
   build(root);
 
-  rmSync(join(root, 'src/cli/removed.mjs'));
+  rmSync(join(root, 'src/utils/removed.mjs'));
   build(root);
 
-  assert.ok(existsSync(join(root, 'dist/cli/kept.mjs')));
-  assert.ok(!existsSync(join(root, 'dist/cli/removed.mjs')));
+  assert.ok(existsSync(join(root, 'dist/tool/runtime/scripts/lib/kept.mjs')));
+  assert.ok(!existsSync(join(root, 'dist/tool/runtime/scripts/lib/removed.mjs')));
 });
 
 test('Scenario: Repository documentation stays out', (context) => {
@@ -57,6 +70,7 @@ test('Scenario: Repository documentation stays out', (context) => {
   write(root, 'src/template/AGENTS.md', 'blank');
   write(root, 'src/template/.scaiffold/context/RULES.md', 'blank');
   write(root, 'src/template/.scaiffold/hooks/commands.sh', 'blank');
+  write(root, 'src/utils/files.mjs');
 
   build(root);
 
@@ -76,11 +90,16 @@ test('Scenario: Package is built', (context) => {
   const report = execSync('npm pack --dry-run --json', { cwd: root, encoding: 'utf8', timeout: 60000 });
   const files = JSON.parse(report)[0].files.map(({ path }) => path);
 
-  for (const file of ['dist/cli/cli.mjs', 'dist/runtime/scripts/cli/gate.mjs', 'dist/template/AGENTS.md']) {
+  for (const file of [
+    'dist/tool/cli/cli.mjs',
+    'dist/tool/runtime/scripts/cli/gate.mjs',
+    'dist/tool/runtime/scripts/lib/files.mjs',
+    'dist/template/AGENTS.md',
+  ]) {
     assert.ok(files.includes(file), `${file} is not in the package`);
   }
 
-  const published = /^(dist\/(cli|runtime|template)\/|docs\/banner\.svg$|package\.json$|README\.md$)/;
+  const published = /^(dist\/(tool|utils|template)\/|docs\/banner\.svg$|package\.json$|README\.md$)/;
   assert.deepEqual(
     files.filter((file) => !published.test(file)),
     [],

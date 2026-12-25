@@ -49,7 +49,11 @@ Vulnerability scanners: npm audit checks the dependencies for high severity vuln
 
 Quality tools: Biome is the linter and formatter. There is no type checker yet; the TypeScript 7 compiler will check types after the migration.
 
-Dependency boundaries: - `runtime/` imports nothing from `cli/`: installed projects do not have it. `cli/` may import from `runtime/`.
+Dependency boundaries:
+
+- `utils/` imports nothing from `tool/` or `template/`.
+- `tool/runtime/` imports nothing from `tool/cli/`: installed projects do not have it.
+- `tool/cli/` imports shared code from `utils/`, not from `tool/runtime/`.
 - Nothing imports code from `template/`: it holds the blank files only.
 - No tool checks this yet.
 

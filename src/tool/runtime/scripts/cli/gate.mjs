@@ -15,8 +15,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { artifactErrors, componentDocErrors, scenarioErrors } from '../lib/artifacts.mjs';
-import { ROOT, read } from '../lib/files.mjs';
+import { read } from '../lib/files.mjs';
 import { pendingQuestions } from '../lib/interview.mjs';
+import { ROOT } from '../lib/root.mjs';
 
 const USAGE = 'usage: node .scaiffold/scripts/cli/gate.mjs build|finish|archive <change>';
 

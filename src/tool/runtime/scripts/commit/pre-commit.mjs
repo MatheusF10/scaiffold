@@ -6,7 +6,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { ROOT } from '../lib/files.mjs';
+import { ROOT } from '../lib/root.mjs';
 import { loadRules } from './load-rules.mjs';
 import { report } from './report.mjs';
 import { warnUnstaged } from './staged.mjs';

@@ -11,7 +11,7 @@
 import { execFileSync, execSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path/posix';
-import { ROOT } from '../lib/files.mjs';
+import { ROOT } from '../lib/root.mjs';
 import { HOOKS, installedTools, OPENSPEC, ours, TOOLS } from '../lib/tools.mjs';
 
 // Replaces our copies for one tool. Removing first also drops copies of skills

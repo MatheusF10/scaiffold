@@ -10,12 +10,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { read } from '../runtime/scripts/lib/files.mjs';
-import { OPENSPEC, TOOLS } from '../runtime/scripts/lib/tools.mjs';
+import { read } from '../../utils/files.mjs';
+import { OPENSPEC, TOOLS } from '../../utils/tools.mjs';
 import { addWorkflow, copyTemplate, OPENSPEC_CONFIG } from './template.mjs';
 
-// The folder holding cli/, runtime/ and template/: dist/ in the package.
-const SOURCE = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The folder holding tool/ and template/: dist/ in the package.
+const SOURCE = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 // Our OpenSpec config, among the blank files.
 const OPENSPEC_SOURCE = join(SOURCE, 'template', OPENSPEC_CONFIG);

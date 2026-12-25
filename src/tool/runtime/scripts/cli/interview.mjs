@@ -11,8 +11,9 @@
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { ROOT, read } from '../lib/files.mjs';
+import { read } from '../lib/files.mjs';
 import { FILES, fileWithMarker, markerOf, pendingQuestions } from '../lib/interview.mjs';
+import { ROOT } from '../lib/root.mjs';
 
 // Written in place of an answer the user does not have yet.
 const UNKNOWN = '_Not defined yet._';

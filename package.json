@@ -17,7 +17,7 @@
   ],
   "type": "module",
   "bin": {
-    "scaiffold": "dist/cli/cli.mjs"
+    "scaiffold": "dist/tool/cli/cli.mjs"
   },
   "engines": {
     "node": ">=22.20.0"
@@ -31,7 +31,7 @@
   ],
   "scripts": {
     "check": "biome check .",
-    "test": "node --test \"src/cli/*.test.mjs\" \"src/runtime/scripts/**/*.test.mjs\" \"scripts/*.test.mjs\" \".github/pipelines/*.test.mjs\"",
+    "test": "node --test \"src/tool/cli/*.test.mjs\" \"src/tool/runtime/scripts/**/*.test.mjs\" \"scripts/*.test.mjs\" \".github/pipelines/*.test.mjs\"",
     "fix": "biome check --write .",
     "build": "node scripts/build.mjs",
     "prepack": "node scripts/build.mjs",

@@ -6,8 +6,9 @@ Hold every published file once, in `src/`, with its tests beside it.
 
 ## Interface
 
-- `src/cli/`: the installer and the CI workflow it can install.
-- `src/runtime/`: mirrors the tool-owned part of `.scaiffold/`.
+- `src/utils/`: helpers shared by the installer and the installed scripts. Imports nothing outside itself.
+- `src/tool/cli/`: the installer and the CI workflow it can install.
+- `src/tool/runtime/`: mirrors the tool-owned part of `.scaiffold/`.
 - `src/template/`: mirrors the root of a new project, with blank files.
 
 ## Constraints

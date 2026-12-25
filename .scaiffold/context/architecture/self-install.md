@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Keep this repository's generated files equal to the sources in `src/runtime/`.
+Keep this repository's generated files equal to what a build of `src/` would install.
 
 ## Interface
 
@@ -11,6 +11,6 @@ Keep this repository's generated files equal to the sources in `src/runtime/`.
 
 ## Constraints
 
-- It copies the sources instead of running the installer, which never overwrites. Symlinks need extra rights on Windows, and versioned copies drift.
+- It copies from a temporary build instead of running the installer, which never overwrites. Symlinks need extra rights on Windows, and versioned copies drift.
 - It deletes only the generated paths, never what the project owns in `.scaiffold/`.
 - A fresh clone has no hook until `npm run dev` runs.

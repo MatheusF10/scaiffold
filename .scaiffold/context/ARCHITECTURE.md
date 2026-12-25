@@ -13,11 +13,12 @@ Developers who use an AI coding tool (Claude Code, Codex or GitHub Copilot) in t
 ## Structure
 
 Sources are in `src/`:
-- `cli/`: the installer.
-- `runtime/`: the code installed into projects under `.scaiffold/` (scripts, skills, config, hook). `scripts/` is split into `cli/` (commands), `commit/` (commit checks and their rules) and `lib/` (shared helpers).
+- `utils/`: helpers shared by the installer and the installed scripts.
+- `tool/cli/`: the installer.
+- `tool/runtime/`: the code installed into projects under `.scaiffold/` (scripts, skills, config, hook). `scripts/` is split into `cli/` (commands), `commit/` (commit checks and their rules) and `lib/` (helpers of the scripts).
 - `template/`: the blank files a new project starts from.
 
-`scripts/build.mjs` copies `src/` to `dist/`, the only code published to npm. `scripts/dev.mjs` generates this repository's own scaffold in `.scaiffold/` from `src/runtime/`.
+`scripts/build.mjs` turns `src/` into `dist/`, the only code published to npm. `scripts/dev.mjs` generates this repository's own scaffold in `.scaiffold/` from a build.
 
 Tests sit next to what they test. Release checks are in `.github/pipelines/`, user documentation in `docs/`, and this project's own specs and changes in `openspec/`.
 

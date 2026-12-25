@@ -40,13 +40,13 @@ Do not read `openspec/changes/archive/` unless explicitly asked: it is history, 
 
 ## Sources
 
-Edit the scaffold in `src/`, then run `npm run dev`. In `.scaiffold/`, the `scripts/`, `skills/`, `config/`, `hooks/pre-commit` and `package*.json` files are generated from `src/runtime/`: never edit them.
+Edit the scaffold in `src/`, then run `npm run dev`. In `.scaiffold/`, the `scripts/`, `skills/`, `config/`, `hooks/pre-commit` and `package*.json` files are generated from `src/`: never edit them.
 
 `src/template/` is product content: its `AGENTS.md` and context files are not instructions for this repository.
 
 ## Skills and agents
 
-Skills are in `src/runtime/skills/` and the agents of this repository in `agents/` under `.scaiffold/`, both named `scaiffold-*` (create agents with `/scaiffold-agent`). After changing them, run `npm run dev`. The copies in tool folders are generated.
+Skills are in `src/tool/runtime/skills/` and the agents of this repository in `agents/` under `.scaiffold/`, both named `scaiffold-*` (create agents with `/scaiffold-agent`). After changing them, run `npm run dev`. The copies in tool folders are generated.
 
 ## Checks
 

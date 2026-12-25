@@ -5,17 +5,21 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ROOT as SOURCE } from '../lib/files.mjs';
+import { fileURLToPath } from 'node:url';
+
+// src/, found from here: the helpers are only next to these scripts once built.
+const SOURCE = fileURLToPath(new URL('../../../..', import.meta.url));
 
 // Where each part of the fixture comes from in src/, and where it goes in it.
 const COPIED = {
   'template/AGENTS.md': 'AGENTS.md',
   'template/.scaiffold/context': '.scaiffold/context',
   'template/.scaiffold/hooks/commands.sh': '.scaiffold/hooks/commands.sh',
-  'runtime/config': '.scaiffold/config',
-  'runtime/hooks/pre-commit': '.scaiffold/hooks/pre-commit',
-  'runtime/scripts': '.scaiffold/scripts',
-  'runtime/skills': '.scaiffold/skills',
+  'tool/runtime/config': '.scaiffold/config',
+  'tool/runtime/hooks/pre-commit': '.scaiffold/hooks/pre-commit',
+  'tool/runtime/scripts': '.scaiffold/scripts',
+  'tool/runtime/skills': '.scaiffold/skills',
+  utils: '.scaiffold/scripts/lib',
 };
 
 // Built at run time, so that this repository's own scan does not find it.

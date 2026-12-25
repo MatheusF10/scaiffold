@@ -43,9 +43,9 @@ function freshClone(context) {
   // Nothing to install, so that the test works offline: an empty package, its
   // lockfile and a stand-in for the OpenSpec CLI.
   const lock = { name: 'fixture', lockfileVersion: 3, requires: true, packages: { '': { name: 'fixture' } } };
-  write('src/runtime/package.json', `${JSON.stringify({ name: 'fixture', private: true }, null, 2)}\n`);
-  write('src/runtime/package-lock.json', `${JSON.stringify(lock, null, 2)}\n`);
-  write('src/runtime/scripts/cli/openspec.mjs', '');
+  write('src/tool/runtime/package.json', `${JSON.stringify({ name: 'fixture', private: true }, null, 2)}\n`);
+  write('src/tool/runtime/package-lock.json', `${JSON.stringify(lock, null, 2)}\n`);
+  write('src/tool/runtime/scripts/cli/openspec.mjs', '');
   run('git', 'init', '-q');
 
   const dev = (...args) => run(process.execPath, 'scripts/dev.mjs', ...args);
@@ -71,8 +71,8 @@ test('Scenario: Source is removed', (context) => {
   const clone = freshClone(context);
   clone.dev('claude');
 
-  rmSync(join(clone.root, 'src/runtime/scripts/cli/check.mjs'));
-  rmSync(join(clone.root, 'src/runtime/skills/scaiffold-agent'), { recursive: true });
+  rmSync(join(clone.root, 'src/tool/runtime/scripts/cli/check.mjs'));
+  rmSync(join(clone.root, 'src/tool/runtime/skills/scaiffold-agent'), { recursive: true });
   const { status, output } = clone.dev('claude');
 
   assert.equal(status, 0, output);
@@ -96,11 +96,15 @@ test('Scenario: Generated copy is outdated', (context) => {
   clone.dev('claude');
   assert.equal(clone.dev('--check').status, 0);
 
-  clone.write('src/runtime/config/paths.json', '{}\n');
+  clone.write('src/tool/runtime/config/paths.json', '{}\n');
   const { status, output } = clone.dev('--check');
 
   assert.equal(status, 1);
-  assert.match(output, /\.scaiffold\/config\/paths\.json differs from src\/runtime\/: run npm run dev/);
+  assert.match(output, /\.scaiffold\/config\/paths\.json differs from src\/: run npm run dev/);
+
+  // The shared helpers are generated too, although they are not under runtime/.
+  clone.write('src/utils/tools.mjs', `${clone.text('src/utils/tools.mjs')}// changed\n`);
+  assert.match(clone.dev('--check').output, /\.scaiffold\/scripts\/lib\/tools\.mjs differs/);
 });
 
 test('Scenario: Generated copy is outdated, and the commit succeeds with a warning', (context) => {
@@ -111,7 +115,7 @@ test('Scenario: Generated copy is outdated, and the commit succeeds with a warni
     recursive: true,
   });
   clone.write('.scaiffold/hooks/commands.sh', 'node scripts/dev.mjs --check\n');
-  clone.write('src/runtime/config/questions.json', '[]\n');
+  clone.write('src/tool/runtime/config/questions.json', '[]\n');
 
   clone.run('git', 'add', 'AGENTS.md');
   const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.com'];

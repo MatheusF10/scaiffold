@@ -2,11 +2,11 @@
 
 ## Responsibility
 
-Copy `runtime/` into `.scaiffold/` and `template/` into a project.
+Copy `tool/runtime/` into `.scaiffold/` and `template/` into a project.
 
 ## Interface
 
-`npx scaiffold --claude|--codex|--copilot [--ci]`. What is copied is listed in `src/cli/template.mjs`, also used by self-install.
+`npx scaiffold --claude|--codex|--copilot [--ci]`. What is copied is listed in `src/tool/cli/template.mjs`, also used by self-install.
 
 ## Constraints
 

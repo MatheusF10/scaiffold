@@ -2,11 +2,12 @@
 //   node .github/pipelines/check-package.mjs <npm pack --json report>
 
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filesIn, isTestFile, read } from '../../src/runtime/scripts/lib/files.mjs';
+import { withBuild } from '../../scripts/build.mjs';
+import { filesIn, read } from '../../src/utils/files.mjs';
 
-const CLI_PATH = 'dist/cli/cli.mjs';
+const CLI_PATH = 'dist/tool/cli/cli.mjs';
 const REPOSITORY_URL = 'git+https://github.com/MatheusF10/scaiffold.git';
 
 // The only files allowed besides the build: those npm always adds, and the
@@ -24,9 +25,9 @@ function packagedFilesIn(reportPath) {
 
 // Returns what the build of the current sources holds.
 function builtFiles() {
-  return filesIn('src')
-    .filter((file) => !isTestFile(file))
-    .map((file) => file.replace(/^src\//, 'dist/'));
+  return withBuild('.', (folder) =>
+    filesIn(folder).map((file) => `dist/${relative(folder, file).replaceAll('\\', '/')}`),
+  );
 }
 
 // The package holds the whole build and nothing outside what is allowed, so

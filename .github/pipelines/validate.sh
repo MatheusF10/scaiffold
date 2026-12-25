@@ -5,7 +5,7 @@ set -eu
 
 npm ci
 
-# Generates .scaiffold/ from src/runtime/: the checks below run from it.
+# Generates .scaiffold/ from src/: the checks below run from it.
 npm run dev -- claude
 npm ci --prefix .scaiffold
 

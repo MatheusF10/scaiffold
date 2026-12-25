@@ -10,5 +10,5 @@ Generate, test, build and verify before publishing.
 
 ## Constraints
 
-- The package check rejects any file that is neither built from `src/`, added by npm nor the README banner.
+- The package check rejects any file that is neither part of a build, added by npm nor the README banner.
 - Commit checks run in strict mode: here a warning is a failure.

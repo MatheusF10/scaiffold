@@ -4,4 +4,4 @@ node scripts/dev.mjs --check
 npm run check
 npm test
 npm audit --audit-level=high
-npm audit --prefix src/runtime --audit-level=high
+npm audit --prefix src/tool/runtime --audit-level=high
