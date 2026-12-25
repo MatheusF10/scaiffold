@@ -4,8 +4,8 @@ Project map for agents. Keep it short: pointers only, plus what cannot be inferr
 
 ## Project
 
-- Name: _Pending: name_
-- Language and stack: _Pending: stack_
+- Name: scaiffold
+- Language and stack: TypeScript compiled with the native TypeScript 7 compiler, as ES modules on Node.js 22.20.0 or later, with no framework. A command line installer published to npm and run with npx, plus the scripts and skills it installs into projects. The existing code is still JavaScript (.mjs) until it is migrated.
 
 ## Where things live
 
@@ -38,9 +38,15 @@ Do not read `openspec/changes/archive/` unless explicitly asked: it is history, 
 - Keep files readable both as source and as preview: headings, short paragraphs and lists. No tables or HTML.
 - Everything in the repository is written in English.
 
+## Sources
+
+Edit the scaffold in `src/`, then run `npm run dev`. In `.scaiffold/`, the `scripts/`, `skills/`, `config/`, `hooks/pre-commit` and `package*.json` files are generated from `src/runtime/`: never edit them.
+
+`src/template/` is product content: its `AGENTS.md` and context files are not instructions for this repository.
+
 ## Skills and agents
 
-Under `.scaiffold/`, edit only the sources in `skills/` and `agents/`, named `scaiffold-*` (create agents with `/scaiffold-agent`), then run `node .scaiffold/scripts/cli/setup.mjs`. The copies in tool folders are generated.
+Skills are in `src/runtime/skills/` and the agents of this repository in `agents/` under `.scaiffold/`, both named `scaiffold-*` (create agents with `/scaiffold-agent`). After changing them, run `npm run dev`. The copies in tool folders are generated.
 
 ## Checks
 

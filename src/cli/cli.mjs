@@ -4,18 +4,21 @@
 // With --ci, the commit checks also run on GitHub.
 //
 // Existing files are never overwritten, so it is safe to run in a project that
-// already has code. The files of this repository are the template.
+// already has code.
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTestFile, read } from '../.scaiffold/scripts/lib/files.mjs';
-import { OPENSPEC, TOOLS } from '../.scaiffold/scripts/lib/tools.mjs';
-import { addWorkflow, OPENSPEC_CONFIG, skillsIn, TEMPLATE } from './template.mjs';
+import { read } from '../runtime/scripts/lib/files.mjs';
+import { OPENSPEC, TOOLS } from '../runtime/scripts/lib/tools.mjs';
+import { addWorkflow, copyTemplate, OPENSPEC_CONFIG } from './template.mjs';
 
-// Root of the installed package, where the template files are.
+// The folder holding cli/, runtime/ and template/: dist/ in the package.
 const SOURCE = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Our OpenSpec config, among the blank files.
+const OPENSPEC_SOURCE = join(SOURCE, 'template', OPENSPEC_CONFIG);
 
 // Lines the project needs in its Git files. Written here, not copied, because
 // npm leaves .gitignore out of packages and the project may have its own.
@@ -84,30 +87,6 @@ function ensureRepository() {
   if (!succeeds('git rev-parse --git-dir')) execFileSync('git', ['init', '-q']);
 }
 
-// Copies the template and returns the files of the project that were kept
-// because they differ from ours.
-function copyTemplate() {
-  const kept = [];
-
-  // A file that is already there is never written, only reported when it differs.
-  // read() ignores CRLF, which Git may add on checkout.
-  const shouldCopy = (from, to) => {
-    if (isTestFile(from)) return false;
-
-    if (!statSync(from).isFile() || !existsSync(to)) return true;
-
-    if (read(from) !== read(to)) kept.push(to);
-    return false;
-  };
-
-  for (const item of [...TEMPLATE, ...skillsIn(SOURCE)]) {
-    mkdirSync(dirname(item), { recursive: true });
-    cpSync(join(SOURCE, item), item, { recursive: true, filter: shouldCopy });
-  }
-
-  return kept;
-}
-
 // Appends to each Git file the lines it does not have yet.
 function addGitLines() {
   for (const [file, lines] of Object.entries(GIT_LINES)) {
@@ -149,7 +128,7 @@ function initializeOpenSpec() {
     fail('openspec init failed, run it by hand to see why.');
   }
 
-  if (!hadConfig) cpSync(join(SOURCE, OPENSPEC_CONFIG), OPENSPEC_CONFIG);
+  if (!hadConfig) cpSync(OPENSPEC_SOURCE, OPENSPEC_CONFIG);
 }
 
 // Lists the files of the project that were not replaced by ours.
@@ -157,7 +136,7 @@ function reportKeptFiles(kept) {
   const files = [...kept];
 
   // Only worth mentioning when their config differs from ours.
-  if (read(OPENSPEC_CONFIG) !== read(join(SOURCE, OPENSPEC_CONFIG))) files.push(OPENSPEC_CONFIG);
+  if (read(OPENSPEC_CONFIG) !== read(OPENSPEC_SOURCE)) files.push(OPENSPEC_CONFIG);
 
   // Files with a pointer were already reported when the pointer was added.
   for (const file of files.filter((path) => !(path in POINTERS))) {
@@ -169,7 +148,7 @@ function reportKeptFiles(kept) {
 const tool = selectedTool();
 ensureRepository();
 
-const kept = [...copyTemplate(), ...addWorkflow(SOURCE, process.argv.includes('--ci'))];
+const kept = [...copyTemplate(SOURCE), ...addWorkflow(SOURCE, process.argv.includes('--ci'))];
 addGitLines();
 addPointers();
 

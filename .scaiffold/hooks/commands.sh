@@ -1,3 +1,7 @@
 # Project build, lint and test commands, run on every commit with "sh -e": the
 # first one that fails stops the rest and is reported as a warning.
-# _Pending: commands_
+node scripts/dev.mjs --check
+npm run check
+npm test
+npm audit --audit-level=high
+npm audit --prefix src/runtime --audit-level=high

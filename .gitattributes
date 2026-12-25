@@ -2,6 +2,9 @@
 .scaiffold/hooks/* text eol=lf
 .scaiffold/**/*.mjs text eol=lf
 .scaiffold/**/*.md text eol=lf
+src/runtime/hooks/* text eol=lf
+src/template/.scaiffold/hooks/* text eol=lf
+src/**/*.md text eol=lf
 # The formatter expects LF.
 *.mjs text eol=lf
 .github/pipelines/*.sh text eol=lf

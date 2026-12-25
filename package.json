@@ -17,7 +17,7 @@
   ],
   "type": "module",
   "bin": {
-    "scaiffold": "bin/cli.mjs"
+    "scaiffold": "dist/cli/cli.mjs"
   },
   "engines": {
     "node": ">=22.20.0"
@@ -26,26 +26,16 @@
     "access": "public"
   },
   "files": [
-    "bin",
-    "docs/banner.svg",
-    "AGENTS.md",
-    "openspec/config.yaml",
-    ".scaiffold/package.json",
-    ".scaiffold/package-lock.json",
-    ".scaiffold/scripts",
-    ".scaiffold/config",
-    ".scaiffold/hooks/pre-commit",
-    ".scaiffold/hooks/commands.sh",
-    ".scaiffold/skills/scaiffold-*/**",
-    ".scaiffold/context/ARCHITECTURE.md",
-    ".scaiffold/context/RULES.md",
-    "!**/*.test.mjs",
-    "!**/*.test-helper.mjs"
+    "dist",
+    "docs/banner.svg"
   ],
   "scripts": {
     "check": "biome check .",
-    "test": "node --test \"bin/*.test.mjs\" \".scaiffold/scripts/**/*.test.mjs\"",
-    "fix": "biome check --write ."
+    "test": "node --test \"src/cli/*.test.mjs\" \"src/runtime/scripts/**/*.test.mjs\" \"scripts/*.test.mjs\" \".github/pipelines/*.test.mjs\"",
+    "fix": "biome check --write .",
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12"

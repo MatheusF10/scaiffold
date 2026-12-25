@@ -1,0 +1,71 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+
+# Set by the scaffold: what every artifact must take into account.
+context: |
+  Write all artifacts in English.
+  Before creating any artifact, read ARCHITECTURE.md and RULES.md in
+  .scaiffold/context/, then only the referenced files the change needs.
+  Do not repeat their content in the artifacts.
+
+# Set by the scaffold: build from well defined components, not all at once.
+rules:
+  proposal:
+    - Keep the change small enough to review in one sitting; split it otherwise
+    - State what is out of scope
+    - 'Under "## Out of Scope", state what is left out'
+    - 'Under "## Components", list each one as "- `kebab-name` (added|changed|removed): purpose", or write "None"; if there are any, design.md is required'
+  design:
+    - 'Under "## Components", give each one a "### kebab-name" section with "- Responsibility:", "- Interface:" and "- Dependencies:"'
+    - Reuse or extend existing components before creating new ones
+    - 'Under "## Security Impact", state it: inputs, access control, sensitive data and dependencies, or why there is none'
+  tasks:
+    - 'Group tasks by component under "## <number>. <kebab-name>", ordered so that dependencies are built first'
+    - Each component includes the tests that prove it works
+    - 'The test of a spec scenario has "Scenario: <name>" in its name or in a comment'
+    - Security measures in the design have tasks and tests of their own
+
+# Set by the scaffold: guidance for implementing and archiving a change.
+operations:
+  apply:
+    guidance:
+      - Comply with .scaiffold/context/RULES.md
+      - Build one component at a time and run its checks before starting the next
+      - Before asking for review, check the change against the Security rules and report anything unmet
+      - If the design proves wrong, stop and update it before continuing
+  archive:
+    guidance:
+      - 'Document each new or changed component in .scaiffold/context/architecture/<component>.md, with "## Responsibility", "## Interface" and "## Constraints", and reference it in ARCHITECTURE.md'
+      - Delete the document of each removed component
+      - If the change involved a decision, record it as described in AGENTS.md
