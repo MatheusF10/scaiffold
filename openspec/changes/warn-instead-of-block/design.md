@@ -78,8 +78,8 @@ Many existing projects have their own pipeline or do not use GitHub. Removing th
 - [Some Git interfaces hide hook output on success] → the annotations on GitHub still show it.
 - [Broken code is merged] → accepted; projects that need a barrier can call the runner with `--strict`.
 - [A merge brings in an old secret] → it counts as new for that branch and blocks.
-- [Old installs end up with both layouts] → migration steps in the README.
+- [Old installs end up with both layouts] → migration steps in `docs/upgrading.md`.
 
 ## Migration Plan
 
-README, upgrading from 2.x: move the project commands to `.scaiffold/hooks/commands.sh`, delete the old hook, scripts and CI workflow, run the installer again, move project rules to `scripts/commit/rules/`. Rollback is reverting the release.
+`docs/upgrading.md`, from 2.x: move the project commands to `.scaiffold/hooks/commands.sh`, delete the old hook, scripts and CI workflow, run the installer again, move project rules to `scripts/commit/rules/`. Rollback is reverting the release.
