@@ -8,7 +8,7 @@ export const FILES = [
   'AGENTS.md',
   '.scaiffold/context/ARCHITECTURE.md',
   '.scaiffold/context/RULES.md',
-  '.scaiffold/hooks/pre-commit',
+  '.scaiffold/hooks/commands.sh',
 ];
 
 // Returns the placeholder that a question leaves in a file until it is answered.

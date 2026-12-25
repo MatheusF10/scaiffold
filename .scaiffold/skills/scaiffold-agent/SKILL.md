@@ -34,4 +34,4 @@ Show the file and wait for approval. Name it `scaiffold-<role>.md`, with this sh
 
     Instructions. Point to the context files instead of repeating them.
 
-Then run `node .scaiffold/scripts/setup.mjs` to install it in every tool already set up. To remove an agent, delete its file and run the same command. Codex does not receive agents: say so if the user works with it.
+Then run `node .scaiffold/scripts/cli/setup.mjs` to install it in every tool already set up. To remove an agent, delete its file and run the same command. Codex does not receive agents: say so if the user works with it.

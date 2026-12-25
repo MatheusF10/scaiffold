@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Installs the scaffold in the current folder:
-//   npx scaiffold --claude | --codex | --copilot
+//   npx scaiffold --claude | --codex | --copilot [--ci]
+// With --ci, the commit checks also run on GitHub.
 //
 // Existing files are never overwritten, so it is safe to run in a project that
 // already has code. The files of this repository are the template.
@@ -9,9 +10,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { read } from '../.scaiffold/scripts/lib/files.mjs';
+import { isTestFile, read } from '../.scaiffold/scripts/lib/files.mjs';
 import { OPENSPEC, TOOLS } from '../.scaiffold/scripts/lib/tools.mjs';
-import { CI_TEMPLATE, CI_WORKFLOW, OPENSPEC_CONFIG, skillsIn, TEMPLATE } from './template.mjs';
+import { addWorkflow, OPENSPEC_CONFIG, skillsIn, TEMPLATE } from './template.mjs';
 
 // Root of the installed package, where the template files are.
 const SOURCE = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +43,8 @@ const POINTERS = {
     text: `## scaiffold
 
 Project knowledge is in \`.scaiffold/context/\`: \`ARCHITECTURE.md\` (details in \`architecture/\`) and \`RULES.md\` (details in \`rules/\`). Read what the task needs.
+
+Commit checks mostly warn instead of failing: read their output, report every warning to the user and fix those your change introduced.
 `,
   },
 };
@@ -70,7 +73,7 @@ function selectedTool() {
   const names = Object.keys(TOOLS);
   const tool = names.find((name) => process.argv.includes(`--${name}`));
 
-  if (!tool) fail(`usage: npx scaiffold ${names.map((name) => `--${name}`).join(' | ')}`);
+  if (!tool) fail(`usage: npx scaiffold ${names.map((name) => `--${name}`).join(' | ')} [--ci]`);
 
   return tool;
 }
@@ -89,6 +92,8 @@ function copyTemplate() {
   // A file that is already there is never written, only reported when it differs.
   // read() ignores CRLF, which Git may add on checkout.
   const shouldCopy = (from, to) => {
+    if (isTestFile(from)) return false;
+
     if (!statSync(from).isFile() || !existsSync(to)) return true;
 
     if (read(from) !== read(to)) kept.push(to);
@@ -147,18 +152,6 @@ function initializeOpenSpec() {
   if (!hadConfig) cpSync(join(SOURCE, OPENSPEC_CONFIG), OPENSPEC_CONFIG);
 }
 
-// Adds the workflow that repeats the commit checks on GitHub. Returns its path
-// when the project has a different one.
-function addWorkflow() {
-  const source = join(SOURCE, CI_TEMPLATE);
-
-  if (existsSync(CI_WORKFLOW)) return read(CI_WORKFLOW) === read(source) ? [] : [CI_WORKFLOW];
-
-  mkdirSync(dirname(CI_WORKFLOW), { recursive: true });
-  cpSync(source, CI_WORKFLOW);
-  return [];
-}
-
 // Lists the files of the project that were not replaced by ours.
 function reportKeptFiles(kept) {
   const files = [...kept];
@@ -176,7 +169,7 @@ function reportKeptFiles(kept) {
 const tool = selectedTool();
 ensureRepository();
 
-const kept = [...copyTemplate(), ...addWorkflow()];
+const kept = [...copyTemplate(), ...addWorkflow(SOURCE, process.argv.includes('--ci'))];
 addGitLines();
 addPointers();
 
@@ -184,7 +177,7 @@ installDependencies();
 initializeOpenSpec();
 
 // Copies skills and agents to the tool and enables the hook.
-execFileSync('node', ['.scaiffold/scripts/setup.mjs', tool], { stdio: 'inherit' });
+execFileSync('node', ['.scaiffold/scripts/cli/setup.mjs', tool], { stdio: 'inherit' });
 
 reportKeptFiles(kept);
 console.log('New project? Run /scaiffold-setup in your AI tool.');

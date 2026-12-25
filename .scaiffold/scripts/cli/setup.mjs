@@ -1,5 +1,5 @@
 // Prepares a clone for the AI tool in use. Run from the repository root:
-//   node .scaiffold/scripts/setup.mjs [claude|codex|copilot]
+//   node .scaiffold/scripts/cli/setup.mjs [claude|codex|copilot]
 // It copies our skills and agents to where the tool looks for them and enables
 // the Git hook. Tools can be used together: naming one adds it and leaves the
 // others in place. Run it without a name after skills or agents change, to
@@ -11,8 +11,8 @@
 import { execFileSync, execSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path/posix';
-import { ROOT } from './lib/files.mjs';
-import { HOOKS, installedTools, OPENSPEC, ours, TOOLS } from './lib/tools.mjs';
+import { ROOT } from '../lib/files.mjs';
+import { HOOKS, installedTools, OPENSPEC, ours, TOOLS } from '../lib/tools.mjs';
 
 // Replaces our copies for one tool. Removing first also drops copies of skills
 // or agents that no longer have a source.
@@ -59,7 +59,7 @@ function installDependencies() {
 const tool = process.argv[2];
 
 if (tool && !Object.hasOwn(TOOLS, tool)) {
-  console.error(`usage: node .scaiffold/scripts/setup.mjs [${Object.keys(TOOLS).join('|')}]`);
+  console.error(`usage: node .scaiffold/scripts/cli/setup.mjs [${Object.keys(TOOLS).join('|')}]`);
   process.exit(1);
 }
 

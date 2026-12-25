@@ -35,13 +35,16 @@
     ".scaiffold/scripts",
     ".scaiffold/config",
     ".scaiffold/hooks/pre-commit",
-    ".scaiffold/templates",
+    ".scaiffold/hooks/commands.sh",
     ".scaiffold/skills/scaiffold-*/**",
     ".scaiffold/context/ARCHITECTURE.md",
-    ".scaiffold/context/RULES.md"
+    ".scaiffold/context/RULES.md",
+    "!**/*.test.mjs",
+    "!**/*.test-helper.mjs"
   ],
   "scripts": {
     "check": "biome check .",
+    "test": "node --test \"bin/*.test.mjs\" \".scaiffold/scripts/**/*.test.mjs\"",
     "fix": "biome check --write ."
   },
   "devDependencies": {

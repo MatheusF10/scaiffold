@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runs the OpenSpec CLI installed for us:
-//   node .scaiffold/scripts/openspec.mjs <arguments>
+//   node .scaiffold/scripts/cli/openspec.mjs <arguments>
 //
 // The only place that knows where OpenSpec lives. The file to run is taken from
 // its package.json, so a new version may move it without breaking us.
@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PACKAGE = fileURLToPath(new URL('../node_modules/@fission-ai/openspec', import.meta.url));
+const PACKAGE = fileURLToPath(new URL('../../node_modules/@fission-ai/openspec', import.meta.url));
 const MANIFEST = join(PACKAGE, 'package.json');
 
 if (!existsSync(MANIFEST)) {

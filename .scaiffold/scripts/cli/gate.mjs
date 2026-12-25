@@ -1,9 +1,9 @@
 // Enforces the preconditions of the workflow, so that they do not depend on the
 // agent remembering them:
 //
-//   node .scaiffold/scripts/gate.mjs build <change>    may the change be implemented?
-//   node .scaiffold/scripts/gate.mjs finish <change>   may the change be archived?
-//   node .scaiffold/scripts/gate.mjs archive <change>  checks as "finish", then archives
+//   node .scaiffold/scripts/cli/gate.mjs build <change>    may the change be implemented?
+//   node .scaiffold/scripts/cli/gate.mjs finish <change>   may the change be archived?
+//   node .scaiffold/scripts/cli/gate.mjs archive <change>  checks as "finish", then archives
 //
 // Each gate also checks the structure of the files of the change. "finish" and
 // "archive" require the scenarios to be named in the code, and "archive" the
@@ -14,11 +14,11 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { artifactErrors, componentDocErrors, scenarioErrors } from './lib/artifacts.mjs';
-import { ROOT, read } from './lib/files.mjs';
-import { pendingQuestions } from './lib/interview.mjs';
+import { artifactErrors, componentDocErrors, scenarioErrors } from '../lib/artifacts.mjs';
+import { ROOT, read } from '../lib/files.mjs';
+import { pendingQuestions } from '../lib/interview.mjs';
 
-const USAGE = 'usage: node .scaiffold/scripts/gate.mjs build|finish|archive <change>';
+const USAGE = 'usage: node .scaiffold/scripts/cli/gate.mjs build|finish|archive <change>';
 
 // Change names are kebab-case. Anything else could point outside changes/.
 const CHANGE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -32,7 +32,7 @@ const REQUIRED_FILES = ['proposal.md', 'tasks.md'];
 
 // Runs the OpenSpec CLI, showing its output.
 function openspec(...args) {
-  return spawnSync(process.execPath, ['.scaiffold/scripts/openspec.mjs', ...args], { stdio: 'inherit' }).status;
+  return spawnSync(process.execPath, ['.scaiffold/scripts/cli/openspec.mjs', ...args], { stdio: 'inherit' }).status;
 }
 
 // The setup interview is over.
@@ -71,7 +71,7 @@ function validationErrors(change) {
 function errorsFor(gate, change) {
   const folder = `openspec/changes/${change}`;
   if (!existsSync(folder))
-    return [`${folder} does not exist: list the changes with node .scaiffold/scripts/openspec.mjs list`];
+    return [`${folder} does not exist: list the changes with node .scaiffold/scripts/cli/openspec.mjs list`];
 
   // The other checks read these files, so they must exist first.
   const missing = fileErrors(folder);
@@ -98,7 +98,7 @@ const errors = errorsFor(gate, change);
 
 if (errors.length) {
   for (const error of errors) console.error(`error: ${error}`);
-  console.error(`Fix the errors above, then run: node .scaiffold/scripts/gate.mjs ${gate} ${change}`);
+  console.error(`Fix the errors above, then run: node .scaiffold/scripts/cli/gate.mjs ${gate} ${change}`);
   process.exit(1);
 }
 

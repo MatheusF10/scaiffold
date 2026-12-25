@@ -17,7 +17,7 @@ export const TOOLS = {
 export const HOOKS = '.scaiffold/hooks';
 
 // How to call the OpenSpec CLI installed for us, from the project root.
-export const OPENSPEC = 'node .scaiffold/scripts/openspec.mjs';
+export const OPENSPEC = 'node .scaiffold/scripts/cli/openspec.mjs';
 
 // Only names with this prefix are ours. Everything else in a tool folder
 // (the OpenSpec skills, personal files) is never touched.

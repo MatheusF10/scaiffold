@@ -2,22 +2,22 @@
 // config/questions.json. Each one is pending while a "_Pending: <id>_" marker exists,
 // so the documents themselves record the progress: there is no answers file.
 //
-//   node .scaiffold/scripts/interview.mjs next                 the next pending question
-//   node .scaiffold/scripts/interview.mjs answer <id> "<text>"  write an approved answer
-//   node .scaiffold/scripts/interview.mjs skip <id>            the user does not know yet
-//   node .scaiffold/scripts/interview.mjs verify               check the result
+//   node .scaiffold/scripts/cli/interview.mjs next                 the next pending question
+//   node .scaiffold/scripts/cli/interview.mjs answer <id> "<text>"  write an approved answer
+//   node .scaiffold/scripts/cli/interview.mjs skip <id>            the user does not know yet
+//   node .scaiffold/scripts/cli/interview.mjs verify               check the result
 //
 // For long answers, omit <text> and send it on standard input.
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { ROOT, read } from './lib/files.mjs';
-import { FILES, fileWithMarker, markerOf, pendingQuestions } from './lib/interview.mjs';
+import { ROOT, read } from '../lib/files.mjs';
+import { FILES, fileWithMarker, markerOf, pendingQuestions } from '../lib/interview.mjs';
 
 // Written in place of an answer the user does not have yet.
 const UNKNOWN = '_Not defined yet._';
 
-const USAGE = 'usage: node .scaiffold/scripts/interview.mjs next | answer <id> "<text>" | skip <id> | verify';
+const USAGE = 'usage: node .scaiffold/scripts/cli/interview.mjs next | answer <id> "<text>" | skip <id> | verify';
 
 // Prints the message and stops with an error.
 function fail(message) {
@@ -31,7 +31,7 @@ function writeAnswer(id, text) {
   if (!file) fail(`"${id}" is not pending`);
 
   // In the hook the marker is a comment: the commands replace the whole line.
-  const isHook = file.endsWith('pre-commit');
+  const isHook = file.endsWith('hooks/commands.sh');
   const target = isHook ? `# ${markerOf(id)}` : markerOf(id);
   const answer = isHook && text === UNKNOWN ? `# ${UNKNOWN}` : text;
 
@@ -66,7 +66,8 @@ function answerQuestion(id, words) {
   writeAnswer(id, text);
 }
 
-// Command "verify": nothing may be pending and the commit checks must pass.
+// Command "verify": nothing may be pending, and the commit checks say whether
+// anything is wrong.
 function verifySetup() {
   const pending = pendingQuestions();
   if (pending.length) fail(`pending: ${pending.map(({ id }) => id).join(', ')}`);
@@ -74,9 +75,11 @@ function verifySetup() {
   const undefinedFiles = FILES.filter((file) => read(file).includes(UNKNOWN));
   if (undefinedFiles.length) console.log(`still not defined in: ${undefinedFiles.join(', ')}`);
 
-  // Runs the real commit checks, including the project commands.
-  const { status } = spawnSync('git', ['hook', 'run', 'pre-commit'], { stdio: 'inherit' });
-  if (status !== 0) fail('setup not verified: fix the error above and run verify again');
+  // Runs the real commit checks, including the project commands. Strict, because
+  // a commit would go through with warnings.
+  const args = ['.scaiffold/scripts/commit/pre-commit.mjs', '--strict'];
+  const { status } = spawnSync(process.execPath, args, { stdio: 'inherit' });
+  if (status !== 0) fail('setup finished with warnings: fix what is reported above and run verify again');
 
   console.log('setup verified');
 }

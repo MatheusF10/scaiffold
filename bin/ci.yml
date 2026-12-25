@@ -1,5 +1,5 @@
 # The commit checks again, on the server: a local hook can be skipped and is not
-# enabled in a fresh clone.
+# enabled in a fresh clone. Warnings show as annotations; a new secret fails.
 name: scaiffold
 
 on:
@@ -15,9 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The base commit is needed to tell new secrets from old ones.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22.20.0
       - run: npm ci --prefix .scaiffold
       # Install here the toolchain and dependencies your commands need.
       - run: sh .scaiffold/hooks/pre-commit
+        env:
+          SCAIFFOLD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

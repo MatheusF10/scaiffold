@@ -43,7 +43,7 @@ Quality tools: _Pending: quality_
 
 Dependency boundaries: _Pending: boundaries_
 
-Build, lint and test commands are in `.scaiffold/hooks/pre-commit`.
+Build, lint and test commands are in `.scaiffold/hooks/commands.sh`.
 
 ## Details
 
