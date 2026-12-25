@@ -9,7 +9,7 @@
 // ignored by Git. The supported tools are in lib/tools.mjs.
 
 import { execFileSync, execSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path/posix';
 import { ROOT } from '../lib/files.mjs';
 import { HOOKS, installedTools, OPENSPEC, ours, TOOLS } from '../lib/tools.mjs';
@@ -35,6 +35,10 @@ function installCopies(tool) {
 // Enables our Git hook, unless the project already uses another hooks folder
 // (Husky, for example): that one is kept and the user decides how to combine them.
 function enableHook() {
+  // Git on Linux and macOS skips a hook that is not executable, and a commit
+  // made on Windows does not record that bit.
+  chmodSync(join(HOOKS, 'pre-commit'), 0o755);
+
   const { stdout } = spawnSync('git', ['config', 'core.hooksPath'], { encoding: 'utf8' });
   const current = stdout.trim();
 
