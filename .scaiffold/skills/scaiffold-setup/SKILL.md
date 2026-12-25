@@ -10,10 +10,10 @@ The script decides what to ask and where each answer goes. You hold the conversa
 
 ## Loop
 
-1. Run `node .scaiffold/scripts/interview.mjs next`.
+1. Run `node .scaiffold/scripts/cli/interview.mjs next`.
 2. Ask the user that question, and only that one.
 3. Write the answer in clear, short English. Show it and wait for approval.
-4. Record it with `node .scaiffold/scripts/interview.mjs answer <id> "<text>"`. If the user does not know, run `node .scaiffold/scripts/interview.mjs skip <id>`.
+4. Record it with `node .scaiffold/scripts/cli/interview.mjs answer <id> "<text>"`. If the user does not know, run `node .scaiffold/scripts/cli/interview.mjs skip <id>`.
 5. Repeat until it prints `done`. The user can stop at any point and resume later.
 
 ## Never invent
@@ -29,10 +29,10 @@ If the user does not know which `scanners` to use, suggest for their stack one t
 
 ## Commands
 
-The answer to `commands` is shell code, one command per line, including the approved scanners, set to fail on high severity findings. While there is no code, guard it with the project file that the first change creates (`package.json`, `pom.xml`, `pyproject.toml`), so that commits are not blocked, for example `if [ -f pom.xml ]; then mvn test; fi`.
+The answer to `commands` is shell code for `.scaiffold/hooks/commands.sh`, one command per line, including the approved scanners, set to fail on high severity findings. While there is no code, guard it with the project file that the first change creates (`package.json`, `pom.xml`, `pyproject.toml`), so that commits do not warn, for example `if [ -f pom.xml ]; then mvn test; fi`.
 
-The same commands run on GitHub through `.github/workflows/scaiffold.yml`. If they need a toolchain or dependencies, propose the steps that install them there.
+If the project has `.github/workflows/scaiffold.yml`, the same commands run on GitHub. If they need a toolchain or dependencies, propose the steps that install them there.
 
 ## Finish
 
-Run `node .scaiffold/scripts/interview.mjs verify`. Report what failed and what is still not defined. Do not start implementing: the next step is `/scaiffold-design`.
+Run `node .scaiffold/scripts/cli/interview.mjs verify`. A commit only warns about these problems, so fix what you can now. Report every warning, what failed and what is still not defined. Do not start implementing: the next step is `/scaiffold-design`.

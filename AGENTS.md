@@ -40,8 +40,12 @@ Do not read `openspec/changes/archive/` unless explicitly asked: it is history, 
 
 ## Skills and agents
 
-Under `.scaiffold/`, edit only the sources in `skills/` and `agents/`, named `scaiffold-*` (create agents with `/scaiffold-agent`), then run `node .scaiffold/scripts/setup.mjs`. The copies in tool folders are generated.
+Under `.scaiffold/`, edit only the sources in `skills/` and `agents/`, named `scaiffold-*` (create agents with `/scaiffold-agent`), then run `node .scaiffold/scripts/cli/setup.mjs`. The copies in tool folders are generated.
 
 ## Checks
 
-Checks run automatically on commit. Do not bypass them (`--no-verify`) or weaken them to get a change through.
+Checks run automatically on commit. Only new secrets and `.env` files reject it; everything else is a warning at the end of the output.
+
+- Report every warning to the user. Never call a commit clean when it has warnings.
+- Fix the warnings your change introduced.
+- Do not bypass the checks (`--no-verify`) or weaken them.

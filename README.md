@@ -31,7 +31,7 @@
 | 🧠 | **Project knowledge** | Architecture and rules the agent reads only when needed |
 | 🎤 | **Guided setup** | An interview fills in the context and the commit checks; stop and resume |
 | 📐 | **Design first** | Spec-driven changes with OpenSpec, reviewed before any code exists |
-| 🛡️ | **Checks on commit** | Documentation, specs and your project commands, run by a Git hook |
+| 🛡️ | **Checks on commit** | Loud warnings about documentation, specs and your commands; new secrets are rejected |
 | 🧩 | **Language agnostic** | Works with any stack; your project root stays yours |
 | 🤝 | **Safe to install** | Existing files are never overwritten |
 
@@ -45,6 +45,8 @@ npx scaiffold --codex
 npx scaiffold --copilot
 ```
 
+Add `--ci` to also run the checks on GitHub Actions, for example `npx scaiffold --claude --ci`. You can add it later by running the command again.
+
 Then open your AI tool and run `/scaiffold-setup`. It asks one question at a time and fills in `AGENTS.md`, the context files and the commit checks. 🪄
 
 You can use more than one tool in the same project: run the command for each.
@@ -54,7 +56,7 @@ You can use more than one tool in the same project: run the command for each.
 The skills and agents in the tool folders are generated copies. Edit the sources in `.scaiffold/`, then update every tool already set up (also after a pull):
 
 ```bash
-node .scaiffold/scripts/setup.mjs
+node .scaiffold/scripts/cli/setup.mjs
 ```
 
 ### ⬆️ Upgrading from 1.x
@@ -65,8 +67,17 @@ Version 2 moves the scaffold from `.agents/` to `.scaiffold/`, and the installer
 2. In `AGENTS.md`, replace `.agents/` with `.scaiffold/`.
 3. Delete `openspec/config.yaml` so that the new one is installed. If you customised it, keep a copy and merge your changes afterwards.
 4. Delete the `scaiffold-*` folders in `.agents/skills/`, run `git config --unset core.hooksPath`, then run `npx scaiffold@latest` with the flag for your tool.
-5. Copy your project commands from `.agents/hooks/pre-commit` to the end of `.scaiffold/hooks/pre-commit`, replacing the `_Pending: commands_` line.
+5. Copy your project commands from `.agents/hooks/pre-commit` to `.scaiffold/hooks/commands.sh`, replacing the `_Pending: commands_` line.
 6. Delete `config/`, `hooks/`, `scripts/`, `node_modules/` and the `package*.json` files from `.agents/`.
+
+### ⬆️ Upgrading from 2.x
+
+Version 3 warns instead of rejecting commits. The installer never overwrites files, so an existing project keeps rejecting them until you do this:
+
+1. Create `.scaiffold/hooks/commands.sh` with your project commands: the lines at the end of `.scaiffold/hooks/pre-commit`.
+2. Delete `.scaiffold/hooks/pre-commit`, `.scaiffold/scripts/`, `.scaiffold/skills/scaiffold-setup/` and `.github/workflows/scaiffold.yml`. Keep a copy of anything you changed in them, such as your own checks or workflow steps, and add it back afterwards. Your own checks now go in `.scaiffold/scripts/commit/rules/`.
+3. Run `npx scaiffold@latest` with the flag for your tool, plus `--ci` if you want the workflow back.
+4. In `AGENTS.md`, tell agents to report every warning of a commit. In `.scaiffold/context/RULES.md`, point to `.scaiffold/hooks/commands.sh` for the commands.
 
 ## 🔁 Workflow
 
@@ -92,23 +103,27 @@ flowchart LR
 
 ## 🛡️ Checks
 
-A commit is rejected when:
+A commit is rejected only when it **adds** a common secret format or a `.env` file (`.env.example`, `.env.sample` and `.env.template` are allowed).
+
+Everything else lets the commit through and ends it with a warning block that comes back until you fix it:
 
 - 📄 documentation is out of sync
 - 📏 a context file passes 150 lines, has a table or HTML, or sits in a nested folder
 - 🗒️ a new Markdown file appears outside the expected places (allow more in `.scaiffold/config/markdown.json`)
-- 💥 a project command fails (build, lint, types, tests, vulnerability scans)
+- 💥 a project command in `.scaiffold/hooks/commands.sh` fails (build, lint, types, tests, vulnerability scans)
 - 📐 a spec is invalid
-- 🔐 a file in the Git index contains a common secret format, or is a `.env` file (`.env.example`, `.env.sample` and `.env.template` are allowed)
+- 🔐 the repository already held a secret or a `.env` file
 - 🔄 a generated skill or agent differs from its source
+
+> ⚠️ Broken code can now be committed and merged. Your review is the barrier. Where you need a hard one, run `sh .scaiffold/hooks/pre-commit --strict`, which fails on any warning. Some Git interfaces hide the output of a successful commit.
 
 Security is part of the workflow: `RULES.md` starts with baseline rules, the setup picks code and dependency scanners to run on each commit, every design states its security impact, and the build step checks against them before your review.
 
-Building and archiving a change also pass through `.scaiffold/scripts/gate.mjs`, which stops on unfinished setup, invalid or incomplete changes, unchecked tasks, spec scenarios that no test names (`Scenario: <name>`) and undocumented components.
+Building and archiving a change also pass through `.scaiffold/scripts/cli/gate.mjs`, which stops on unfinished setup, invalid or incomplete changes, unchecked tasks, spec scenarios that no test names (`Scenario: <name>`) and undocumented components.
 
-The installer also adds `.github/workflows/scaiffold.yml`, which runs the same checks on GitHub.
+With `--ci`, the installer also adds `.github/workflows/scaiffold.yml`, which runs the same checks on GitHub: warnings become annotations, and only a new secret fails the job. Without it, nothing checks a commit that skipped the local hook.
 
-Every error says how to fix it, so you can hand the output to your agent. Changes that are not staged only raise a warning.
+Every message says how to fix it, so you can hand the output to your agent.
 
 If your project already uses another hooks folder (Husky, for example), it is kept: call `.scaiffold/hooks/pre-commit` from there.
 
@@ -123,7 +138,7 @@ your-project/
 │   ├── agents/           # 🧑‍💻 your agents, created with /scaiffold-agent
 │   ├── scripts/          # ⚙️ setup, interview and checks
 │   ├── config/           # 📋 interview questions and document paths
-│   ├── hooks/            # 🛡️ checks run on every commit
+│   ├── hooks/            # 🛡️ commit hook and your project commands
 │   └── package.json      # 📦 tools, such as OpenSpec
 ├── 📐 openspec/          # specs and changes
 ├── ✨ .agents/           # generated for Codex (skills only, no agents)

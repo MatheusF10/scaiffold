@@ -2,7 +2,7 @@
 //   node .github/pipelines/check-package.mjs <npm pack --json report>
 
 import { readFileSync } from 'node:fs';
-import { filesIn, read } from '../../.scaiffold/scripts/lib/files.mjs';
+import { filesIn, isTestFile, read } from '../../.scaiffold/scripts/lib/files.mjs';
 import { CI_TEMPLATE, OPENSPEC_CONFIG, skillsIn, TEMPLATE } from '../../bin/template.mjs';
 
 const CLI_PATH = 'bin/cli.mjs';
@@ -24,9 +24,14 @@ function contentErrors(packagedFiles) {
   const skills = skillsIn('.');
   if (!skills.length) errors.push('No skills found in .scaiffold/skills.');
 
-  const requiredFiles = ['bin', ...TEMPLATE, CI_TEMPLATE, OPENSPEC_CONFIG, ...skills].flatMap(filesIn);
+  const requiredFiles = ['bin', ...TEMPLATE, CI_TEMPLATE, OPENSPEC_CONFIG, ...skills]
+    .flatMap(filesIn)
+    .filter((file) => !isTestFile(file));
   const missingFiles = requiredFiles.filter((file) => !packagedFiles.has(file));
   if (missingFiles.length) errors.push(`The npm package is missing: ${missingFiles.join(', ')}`);
+
+  const testFiles = [...packagedFiles].filter(isTestFile);
+  if (testFiles.length) errors.push(`The npm package must not hold tests: ${testFiles.join(', ')}`);
 
   return errors;
 }

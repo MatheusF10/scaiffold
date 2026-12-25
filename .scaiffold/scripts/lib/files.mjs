@@ -8,6 +8,11 @@ import { fileURLToPath } from 'node:url';
 // Root of the repository. The scripts move there: all paths are relative to it.
 export const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
+// Tests sit next to what they test, but are not part of the scaffold.
+export function isTestFile(file) {
+  return /\.test(-helper)?\.mjs$/.test(file);
+}
+
 // Returns the text of a file, with LF line endings.
 export function read(file) {
   return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');

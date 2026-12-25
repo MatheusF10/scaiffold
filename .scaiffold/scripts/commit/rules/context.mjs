@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path/posix';
-import { config, filesIn, list, read } from '../files.mjs';
+import { config, filesIn, list, read } from '../../lib/files.mjs';
 
 // Folder that holds the project knowledge.
 const CONTEXT = '.scaiffold/context';

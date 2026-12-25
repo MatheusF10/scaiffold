@@ -5,12 +5,14 @@ set -eu
 
 npm ci
 npm run check
+npm test
 npm ci --prefix .scaiffold
 
 npm audit --audit-level=high
 npm audit --prefix .scaiffold --audit-level=high
 
-sh .scaiffold/hooks/pre-commit
+# Strict: in this repository a warning is a failure.
+sh .scaiffold/hooks/pre-commit --strict
 
 # node --check takes one file at a time.
 for file in bin/*.mjs .github/pipelines/*.mjs $(find .scaiffold/scripts -type f -name '*.mjs'); do

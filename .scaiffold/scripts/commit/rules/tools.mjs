@@ -2,8 +2,8 @@
 
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path/posix';
-import { filesIn, list, read } from '../files.mjs';
-import { installedTools, ours, PREFIX, TOOLS } from '../tools.mjs';
+import { filesIn, list, read } from '../../lib/files.mjs';
+import { installedTools, ours, PREFIX, TOOLS } from '../../lib/tools.mjs';
 
 // The block between the "---" lines at the top of a Markdown file.
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---/;
@@ -36,7 +36,7 @@ function outdatedCopies() {
   return installedTools().flatMap((tool) =>
     Object.entries(TOOLS[tool])
       .flatMap(([kind, target]) => outdatedIn(join('.scaiffold', kind), target))
-      .map((copy) => `${copy} is out of date, edit .scaiffold/ and run: node .scaiffold/scripts/setup.mjs ${tool}`),
+      .map((copy) => `${copy} is out of date, edit .scaiffold/ and run: node .scaiffold/scripts/cli/setup.mjs ${tool}`),
   );
 }
 
