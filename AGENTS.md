@@ -1,57 +1,111 @@
 # AGENTS.md
 
-Project map for agents. Keep it short: pointers only, plus what cannot be inferred from the code.
-
-## Project
-
-- Name: scaiffold
-- Language and stack: TypeScript compiled with the native TypeScript 7 compiler, as ES modules on Node.js 22.20.0 or later, with no framework. A command line installer published to npm and run with npx, plus the scripts and skills it installs into projects. The existing code is still JavaScript (.mjs) until it is migrated.
-
-## Where things live
-
-Project knowledge, in `.scaiffold/context/`:
-
-- `ARCHITECTURE.md`: purpose, flows and integrations. Read before designing or changing the structure.
-- `RULES.md`: coding standards, testing and security. Read before writing or reviewing code.
-
-The paths are defined in `.scaiffold/config/paths.json`.
-
-Behaviour, in `openspec/`:
-
-- `specs/`: what the system does today. Read before changing it.
-- `changes/`: work in progress. Read when planning or implementing.
-
-Do not read `openspec/changes/archive/` unless explicitly asked: it is history, not the current state.
-
-## Workflow
-
-`/scaiffold-design` → human review → `/scaiffold-build` → human review → `/scaiffold-finish`
-
-## Context convention
-
-- Read the main file first, then open only the referenced files that the task needs.
-- When a main file passes 150 lines, move a subject into the folder with the same name (`architecture/`, `rules/`) and reference it in the main file with when to read it.
-- One level only: no folders inside those folders.
-- Do not add index files or summaries that repeat what file names or other files already say.
-- Each piece of information lives in one place. Update instead of appending; delete what is no longer true.
-- Do not create other `.md` files (notes, summaries, plans): work in progress goes to `openspec/changes/`.
-- Keep files readable both as source and as preview: headings, short paragraphs and lists. No tables or HTML.
-- Everything in the repository is written in English.
-
 ## Sources
 
 Edit the scaffold in `src/`, then run `npm run dev`. In `.scaiffold/`, the `scripts/`, `skills/`, `config/`, `hooks/pre-commit` and `package*.json` files are generated from `src/`: never edit them.
 
-`src/template/` is product content: its `AGENTS.md` and context files are not instructions for this repository.
+`src/template/` is product content: the files of a new project, not instructions for this repository.
 
-## Skills and agents
+Skills are in `src/tool/runtime/skills/` and the agents of this repository in `agents/` under `.scaiffold/`, both named `scaiffold-*`. The copies in tool folders are generated.
 
-Skills are in `src/tool/runtime/skills/` and the agents of this repository in `agents/` under `.scaiffold/`, both named `scaiffold-*` (create agents with `/scaiffold-agent`). After changing them, run `npm run dev`. The copies in tool folders are generated.
+<!-- scaiffold:start -->
 
-## Checks
+## How to work
 
-Checks run automatically on commit. Only new secrets and `.env` files reject it; everything else is a warning at the end of the output.
+- Behaviour is in `openspec/specs/`: read it before changing it. Work in progress is in `openspec/changes/`.
+- Do not read `openspec/changes/archive/` unless asked: it is history, not the current state.
+- Workflow: `/scaiffold-design`, human review, `/scaiffold-build`, human review, `/scaiffold-finish`.
+- This block is generated. Change `.scaiffold/project.json` with `node .scaiffold/scripts/cli/context.mjs`, never the block.
+- Do not create other `.md` files (notes, summaries, plans): work in progress goes to `openspec/changes/`.
+- Everything in the repository is written in English.
+- Under `.scaiffold/`, edit only your own skills and agents, then run `node .scaiffold/scripts/cli/setup.mjs`.
 
+## Project
+
+- Name: scaiffold
+- Purpose: A language-agnostic harness that makes development with AI coding agents structured, organised and safe
+- Users: Developers using Claude Code, Codex or GitHub Copilot, and contributors who change scaiffold here
+- Stack: Command line installer on npm in JavaScript ES modules, Node.js 22.20.0 or later, no framework; TypeScript 7 is planned
+
+## Architecture
+
+### Structure
+
+- src/template: blank files a new project starts from, never filled with this repository's knowledge
+- scripts/build.mjs builds src/ into dist/, the only code published; scripts/dev.mjs generates this scaffold
+- The build copies utils into runtime/scripts/lib, so runtime code is tested from a copy
+
+### Main flows
+
+- Release: a push to master runs CI and merging the release pull request publishes to npm
+
+### External integrations
+
+- Git hooks, the npm registry, and GitHub Actions with release-please
+
+## Code
+
+- Code must be clean and readable: clear names, small functions and no clever shortcuts.
+- Separate logical steps with a blank line. Never write a long run of statements as one block.
+- Follow the style of the surrounding code, unless it goes against the two rules above.
+- Build from small components with one responsibility and a clear interface. Reuse before creating.
+- Comment what each file and function is for and why a choice that is not obvious was made.
+- Do not add dependencies without stating it in the proposal.
+- All AI-generated code is reviewed by a human before merge.
+
+### Coding standards
+
+- Commit messages follow Conventional Commits
+- Scripts work on Windows, macOS and Linux, with LF line endings
+- Never overwrite a file a user's project already has; installed paths need an upgrade path to change
+- The scaffold stays language-agnostic: nothing installed assumes the user's stack
+
+### Quality tools
+
+- Biome lints and formats; there is no type checker yet
+
+### Dependency boundaries
+
+- utils imports nothing from tool or template; tool/runtime and tool/cli never import each other's code
+- No tool checks these boundaries yet
+
+## Security
+
+- Never write credentials, tokens or connection strings to the repository.
+- Do not use personal or customer data in tests or examples.
+- Treat all external input as untrusted: validate it where it enters.
+- Never build queries, commands, markup or file paths by joining input into strings: use parameters or escaping.
+- Check authentication and authorisation on the server for every protected operation, denying by default.
+- Do not log secrets or personal data, and do not expose internal details in error messages.
+- Use maintained libraries for cryptography, authentication and parsing: do not write your own.
+- Add only maintained dependencies, with pinned versions and no known high severity vulnerabilities.
+- Do not weaken a security control to make something work: stop and ask.
+
+### Project security
+
+- scaiffold collects no user data, and the usage data of the tools it runs is turned off
+- Scripts delete only fixed paths inside the project, never one taken from input
+- The published package holds only what the installer needs, never this repository's workspace
+- Releases use npm trusted publishing: no npm token is stored
+
+### Vulnerability scanners
+
+- npm audit on high severity for dependencies; there is no code scanner yet
+
+## Testing
+
+- Every spec scenario has a test, with `Scenario: <name>` in its name or in a comment.
+- Do not disable or weaken a test to make it pass.
+
+### Project testing
+
+- Tests use node:test and sit next to what they test; there is no root test folder
+- Tests that need a repository create a temporary one and remove it afterwards
+
+## Commit checks
+
+- Only new secrets and `.env` files reject a commit. Everything else is a warning at the end of the output.
 - Report every warning to the user. Never call a commit clean when it has warnings.
-- Fix the warnings your change introduced.
-- Do not bypass the checks (`--no-verify`) or weaken them.
+- Fix the warnings your change introduced. Do not bypass the checks (`--no-verify`) or weaken them.
+
+<!-- scaiffold:end -->

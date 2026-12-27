@@ -1,0 +1,160 @@
+{
+  "limits": {
+    "entry": 200,
+    "lines": 150
+  },
+  "allowedMarkdown": {
+    "names": [
+      "AGENTS.md",
+      "CHANGELOG.md",
+      "CLAUDE.md",
+      "CODE_OF_CONDUCT.md",
+      "CONTRIBUTING.md",
+      "LICENSE.md",
+      "README.md",
+      "SECURITY.md"
+    ],
+    "folders": [".agents", ".claude", ".github", ".scaiffold", "docs", "openspec"]
+  },
+  "sections": [
+    {
+      "title": "How to work",
+      "rules": [
+        "Behaviour is in `openspec/specs/`: read it before changing it. Work in progress is in `openspec/changes/`.",
+        "Do not read `openspec/changes/archive/` unless asked: it is history, not the current state.",
+        "Workflow: `/scaiffold-design`, human review, `/scaiffold-build`, human review, `/scaiffold-finish`.",
+        "This block is generated. Change `.scaiffold/project.json` with `node .scaiffold/scripts/cli/context.mjs`, never the block.",
+        "Do not create other `.md` files (notes, summaries, plans): work in progress goes to `openspec/changes/`.",
+        "Everything in the repository is written in English.",
+        "Under `.scaiffold/`, edit only your own skills and agents, then run `node .scaiffold/scripts/cli/setup.mjs`."
+      ]
+    },
+    {
+      "title": "Project",
+      "group": "project",
+      "fields": {
+        "name": {
+          "label": "Name",
+          "text": true,
+          "question": "What is the project called?"
+        },
+        "purpose": {
+          "label": "Purpose",
+          "text": true,
+          "question": "What problem does it solve?"
+        },
+        "users": {
+          "label": "Users",
+          "text": true,
+          "question": "Who uses it?"
+        },
+        "stack": {
+          "label": "Stack",
+          "text": true,
+          "question": "Which language, version, framework and kind of application?"
+        }
+      }
+    },
+    {
+      "title": "Architecture",
+      "group": "architecture",
+      "fields": {
+        "structure": {
+          "label": "Structure",
+          "question": "How is the code organised (layers, modules, folders)?"
+        },
+        "flows": {
+          "label": "Main flows",
+          "question": "Which are the main flows?"
+        },
+        "integrations": {
+          "label": "External integrations",
+          "question": "Which external systems does it depend on? No credentials."
+        }
+      }
+    },
+    {
+      "title": "Code",
+      "group": "rules",
+      "rules": [
+        "Code must be clean and readable: clear names, small functions and no clever shortcuts.",
+        "Separate logical steps with a blank line. Never write a long run of statements as one block.",
+        "Follow the style of the surrounding code, unless it goes against the two rules above.",
+        "Build from small components with one responsibility and a clear interface. Reuse before creating.",
+        "Comment what each file and function is for and why a choice that is not obvious was made.",
+        "Do not add dependencies without stating it in the proposal.",
+        "All AI-generated code is reviewed by a human before merge."
+      ],
+      "fields": {
+        "code": {
+          "label": "Coding standards",
+          "question": "Which coding standards must be followed, and what must be avoided?"
+        },
+        "quality": {
+          "label": "Quality tools",
+          "question": "Which linter, formatter and type checker will it use?"
+        },
+        "boundaries": {
+          "label": "Dependency boundaries",
+          "question": "Which dependencies between layers or modules are forbidden, and which tool checks that?"
+        }
+      }
+    },
+    {
+      "title": "Security",
+      "group": "rules",
+      "rules": [
+        "Never write credentials, tokens or connection strings to the repository.",
+        "Do not use personal or customer data in tests or examples.",
+        "Treat all external input as untrusted: validate it where it enters.",
+        "Never build queries, commands, markup or file paths by joining input into strings: use parameters or escaping.",
+        "Check authentication and authorisation on the server for every protected operation, denying by default.",
+        "Do not log secrets or personal data, and do not expose internal details in error messages.",
+        "Use maintained libraries for cryptography, authentication and parsing: do not write your own.",
+        "Add only maintained dependencies, with pinned versions and no known high severity vulnerabilities.",
+        "Do not weaken a security control to make something work: stop and ask."
+      ],
+      "fields": {
+        "security": {
+          "label": "Project security",
+          "question": "Which security or data protection constraints apply?"
+        },
+        "scanners": {
+          "label": "Vulnerability scanners",
+          "question": "Which tools scan the code and the dependencies for vulnerabilities?"
+        }
+      }
+    },
+    {
+      "title": "Testing",
+      "group": "rules",
+      "rules": [
+        "Every spec scenario has a test, with `Scenario: <name>` in its name or in a comment.",
+        "Do not disable or weaken a test to make it pass."
+      ],
+      "fields": {
+        "testing": {
+          "label": "Project testing",
+          "question": "How is it tested, beyond one test per spec scenario?"
+        }
+      }
+    },
+    {
+      "title": "Commit checks",
+      "rules": [
+        "Only new secrets and `.env` files reject a commit. Everything else is a warning at the end of the output.",
+        "Report every warning to the user. Never call a commit clean when it has warnings.",
+        "Fix the warnings your change introduced. Do not bypass the checks (`--no-verify`) or weaken them."
+      ]
+    }
+  ],
+  "settings": {
+    "commands": {
+      "label": "Commit commands",
+      "question": "Which shell commands build, lint, check types and boundaries, scan for vulnerabilities, and test it? They run on every commit."
+    },
+    "markdown": {
+      "label": "Allowed Markdown"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs on every commit. Only new secrets reject it; the rest is reported as
-# warnings. Project commands go in .scaiffold/hooks/commands.sh.
+# warnings. Project commands go in .scaiffold/project.json.
 # Enable once per clone: git config core.hooksPath .scaiffold/hooks
 
 exec node .scaiffold/scripts/commit/pre-commit.mjs "$@"

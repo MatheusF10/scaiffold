@@ -2,7 +2,7 @@
 //   npm run dev -- [claude|codex|copilot]   generate and set up a tool
 //   node scripts/dev.mjs --check            report copies that differ
 // The generated files are ignored by Git. What the project owns in .scaiffold/
-// (context, agents, commands.sh, commit-msg) is never touched.
+// (project.json, agents, commit-msg) is never touched.
 
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';

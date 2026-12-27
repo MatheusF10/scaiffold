@@ -11,7 +11,7 @@ Agents live in `.scaiffold/agents/`, one file each. Never edit the copies in too
 ## Before creating
 
 1. List `.scaiffold/agents/`. If an agent already covers the need, propose changing it.
-2. Say so if no agent is needed: a rule in `RULES.md` or a single request is often enough. Each agent adds its description to every session.
+2. Say so if no agent is needed: a rule in `AGENTS.md` or a single request is often enough. Each agent adds its description to every session.
 
 ## Interview
 

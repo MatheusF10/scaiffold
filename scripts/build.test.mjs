@@ -64,17 +64,15 @@ test('Scenario: Removed source', (context) => {
 
 test('Scenario: Repository documentation stays out', (context) => {
   const root = temporaryFolder(context);
-  write(root, 'AGENTS.md', 'this project');
-  write(root, '.scaiffold/context/RULES.md', 'this project');
-  write(root, '.scaiffold/hooks/commands.sh', 'this project');
-  write(root, 'src/template/AGENTS.md', 'blank');
-  write(root, 'src/template/.scaiffold/context/RULES.md', 'blank');
-  write(root, 'src/template/.scaiffold/hooks/commands.sh', 'blank');
+  write(root, '.scaiffold/project.json', 'this project');
+  write(root, '.scaiffold/hooks/commit-msg', 'this project');
+  write(root, 'src/template/.scaiffold/project.json', 'blank');
+  write(root, 'src/template/.scaiffold/hooks/commit-msg', 'blank');
   write(root, 'src/utils/files.mjs');
 
   build(root);
 
-  for (const file of ['AGENTS.md', '.scaiffold/context/RULES.md', '.scaiffold/hooks/commands.sh']) {
+  for (const file of ['.scaiffold/project.json', '.scaiffold/hooks/commit-msg']) {
     assert.equal(readFileSync(join(root, 'dist/template', file), 'utf8'), 'blank');
   }
 });
@@ -94,7 +92,7 @@ test('Scenario: Package is built', (context) => {
     'dist/tool/cli/cli.mjs',
     'dist/tool/runtime/scripts/cli/gate.mjs',
     'dist/tool/runtime/scripts/lib/files.mjs',
-    'dist/template/AGENTS.md',
+    'dist/template/.scaiffold/project.json',
   ]) {
     assert.ok(files.includes(file), `${file} is not in the package`);
   }

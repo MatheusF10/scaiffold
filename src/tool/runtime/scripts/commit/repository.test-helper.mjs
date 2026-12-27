@@ -12,9 +12,7 @@ const SOURCE = fileURLToPath(new URL('../../../..', import.meta.url));
 
 // Where each part of the fixture comes from in src/, and where it goes in it.
 const COPIED = {
-  'template/AGENTS.md': 'AGENTS.md',
-  'template/.scaiffold/context': '.scaiffold/context',
-  'template/.scaiffold/hooks/commands.sh': '.scaiffold/hooks/commands.sh',
+  'template/.scaiffold/project.json': '.scaiffold/project.json',
   'tool/runtime/config': '.scaiffold/config',
   'tool/runtime/hooks/pre-commit': '.scaiffold/hooks/pre-commit',
   'tool/runtime/scripts': '.scaiffold/scripts',
@@ -71,6 +69,7 @@ export function createRepository(context) {
 
   // OpenSpec is not installed here: a stand-in that accepts everything.
   write('.scaiffold/scripts/cli/openspec.mjs', '');
+  run(process.execPath, ['.scaiffold/scripts/cli/context.mjs', 'render']);
 
   git('init', '-q');
   git('config', 'user.name', 'test');

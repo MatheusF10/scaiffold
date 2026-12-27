@@ -1,7 +1,8 @@
 // Prepares a clone for the AI tool in use. Run from the repository root:
 //   node .scaiffold/scripts/cli/setup.mjs [claude|codex|copilot]
 // It copies our skills and agents to where the tool looks for them and enables
-// the Git hook. Tools can be used together: naming one adds it and leaves the
+// the Git hook. For Claude Code, a CLAUDE.md the project has is made to import
+// AGENTS.md. Tools can be used together: naming one adds it and leaves the
 // others in place. Run it without a name after skills or agents change, to
 // update every tool already set up.
 //
@@ -9,8 +10,10 @@
 // ignored by Git. The supported tools are in lib/tools.mjs.
 
 import { execFileSync, execSync, spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, mkdirSync, rmSync } from 'node:fs';
+import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path/posix';
+import { AGENTS, importsAgents } from '../lib/context.mjs';
+import { read } from '../lib/files.mjs';
 import { ROOT } from '../lib/root.mjs';
 import { HOOKS, installedTools, OPENSPEC, ours, TOOLS } from '../lib/tools.mjs';
 
@@ -30,6 +33,19 @@ function installCopies(tool) {
       cpSync(join(source, name), join(target, name), { recursive: true });
     }
   }
+}
+
+// Claude Code reads AGENTS.md by itself only without a CLAUDE.md. One that
+// exists gets the import; none is created.
+function importInClaudeFile() {
+  if (!existsSync('CLAUDE.md')) return;
+
+  const text = read('CLAUDE.md');
+  if (importsAgents(text)) return;
+
+  const separator = text && !text.endsWith('\n') ? '\n\n' : '\n';
+  appendFileSync('CLAUDE.md', `${separator}@${AGENTS}\n`);
+  console.log(`added @${AGENTS} to your CLAUDE.md, so that Claude Code reads it`);
 }
 
 // Enables our Git hook, unless the project already uses another hooks folder
@@ -77,6 +93,7 @@ if (!tools.length) {
 }
 
 tools.forEach(installCopies);
+if (tools.includes('claude')) importInClaudeFile();
 enableHook();
 installDependencies();
 

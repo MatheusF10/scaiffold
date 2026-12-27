@@ -8,7 +8,6 @@ import { createRepository } from '../commit/repository.test-helper.mjs';
 
 const CHANGE = 'add-login';
 const FOLDER = `openspec/changes/${CHANGE}`;
-const COMPONENT_DOC = '.scaiffold/context/architecture/session-store.md';
 
 // The name of the scenario in the fixture change, and the line that proves it.
 const SCENARIO = 'Login succeeds';
@@ -35,7 +34,6 @@ const ARTIFACTS = {
 };
 
 const DONE_TASKS = '## 1. session-store\n\n- [x] 1.1 Write it\n';
-const DOCUMENT = '## Responsibility\n\nSessions.\n\n## Interface\n\nget, set.\n\n## Constraints\n\nNone.\n';
 
 // Stands in for OpenSpec: records each call and fails the command it is told to.
 function openspecStub(failing = '') {
@@ -52,11 +50,14 @@ function createChange(context, files = {}) {
   const repository = createRepository(context);
   const { root, run, write } = repository;
 
-  // Without the pending markers of the template, the setup counts as finished.
-  for (const file of ['AGENTS.md', '.scaiffold/context/ARCHITECTURE.md', '.scaiffold/context/RULES.md']) {
-    write(file, '# Done\n');
+  // Every question has an answer, so the setup counts as finished.
+  const { sections, settings } = JSON.parse(readFileSync(join(root, '.scaiffold/config/core.json'), 'utf8'));
+  const empty = (fields) => Object.fromEntries(Object.entries(fields).map(([id, { text }]) => [id, text ? '' : []]));
+  const answers = empty(settings);
+  for (const { group, fields } of sections.filter((section) => section.fields)) {
+    answers[group] = { ...answers[group], ...empty(fields) };
   }
-  write('.scaiffold/hooks/commands.sh', '');
+  write('.scaiffold/project.json', JSON.stringify(answers));
   write('.scaiffold/scripts/cli/openspec.mjs', openspecStub());
 
   for (const [file, content] of Object.entries(ARTIFACTS)) write(`${FOLDER}/${file}`, content);
@@ -76,7 +77,7 @@ function createChange(context, files = {}) {
 
 // The files that take the fixture change from "build" to "archive".
 function finishedFiles() {
-  return { [`${FOLDER}/tasks.md`]: DONE_TASKS, 'login.test.mjs': PROOF, [COMPONENT_DOC]: DOCUMENT };
+  return { [`${FOLDER}/tasks.md`]: DONE_TASKS, 'login.test.mjs': PROOF };
 }
 
 // Asserts that the gate fails and says why.
@@ -126,8 +127,9 @@ test('a change needs its required files and at least one task', (context) => {
   assert.match(result.output, /tasks\.md is missing/);
 });
 
+// Scenario: Pending question blocks building
 test('a change is not implemented before the setup is finished', (context) => {
-  const { gate } = createChange(context, { 'AGENTS.md': '_Pending: name_\n' });
+  const { gate } = createChange(context, { '.scaiffold/project.json': '{}' });
 
   assertRejected(gate('build'), /setup is not finished/);
 });
@@ -161,18 +163,7 @@ test('a longer scenario name does not prove a shorter one', (context) => {
   assertRejected(gate('finish'), UNPROVEN);
 });
 
-test('a finished change needs no component documents until it is archived', (context) => {
-  const { gate, calls } = createChange(context, { [`${FOLDER}/tasks.md`]: DONE_TASKS, 'login.test.mjs': PROOF });
-
-  const { status, output } = gate('finish');
-
-  assert.equal(status, 0, output);
-  assert.match(output, /add-login may be archived/);
-
-  assertRejected(gate('archive'), /session-store\.md is missing/);
-  assert.ok(!calls().some((call) => call.startsWith('archive')));
-});
-
+// Scenario: Archive without component documents
 test('archive runs OpenSpec once every condition is met', (context) => {
   const { gate, calls } = createChange(context, finishedFiles());
 

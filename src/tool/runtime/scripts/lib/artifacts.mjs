@@ -5,15 +5,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { filesIn, read } from './files.mjs';
 
-// Where each component is documented.
-const COMPONENT_DOCS = '.scaiffold/context/architecture';
-
 // A component in the proposal: - `kebab-name` (added): what it is for
 const COMPONENT = /^[-*] `([a-z0-9]+(?:-[a-z0-9]+)*)` \((added|changed|removed)\):/;
 
-// What the design says about each component, and its document afterwards.
+// What the design says about each component.
 const DESIGN_FIELDS = ['Responsibility', 'Interface', 'Dependencies'];
-const DOC_SECTIONS = ['Responsibility', 'Interface', 'Constraints'];
 
 // Template comments do not count as content.
 const COMMENT = /<!--[\s\S]*?-->/g;
@@ -107,19 +103,6 @@ export function artifactErrors(folder) {
   const components = componentsOf(folder);
 
   return [...proposalErrors(folder), ...designErrors(folder, components), ...taskGroupErrors(folder, components)];
-}
-
-// Every component added or changed is documented, and removed ones are not.
-export function componentDocErrors(folder) {
-  return componentsOf(folder).flatMap(({ name, action }) => {
-    const file = `${COMPONENT_DOCS}/${name}.md`;
-
-    if (action === 'removed') return existsSync(file) ? [`${file} documents a removed component: delete it`] : [];
-
-    return existsSync(file)
-      ? emptySections(file, DOC_SECTIONS)
-      : [`${file} is missing: create it with ${DOC_SECTIONS.map((title) => `"## ${title}"`).join(', ')}`];
-  });
 }
 
 // Returns the names of the scenarios that a change adds or modifies.

@@ -13,12 +13,8 @@ import { ours } from '../../utils/tools.mjs';
 export const RUNTIME = ['package.json', 'package-lock.json', 'scripts', 'config', 'hooks/pre-commit'];
 
 // The files a project starts from and then owns: template/<path> goes to <path>.
-export const TEMPLATE = [
-  'AGENTS.md',
-  '.scaiffold/hooks/commands.sh',
-  '.scaiffold/context/ARCHITECTURE.md',
-  '.scaiffold/context/RULES.md',
-];
+// AGENTS.md is not copied: the installer renders it.
+export const TEMPLATE = ['.scaiffold/project.json'];
 
 // Copied only when the project has no config of its own.
 export const OPENSPEC_CONFIG = 'openspec/config.yaml';
