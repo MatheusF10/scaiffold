@@ -5,13 +5,12 @@
 // With --strict, a warning fails too: for callers that need a yes or no.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { loadProject, PROJECT } from '../lib/context.mjs';
 import { ROOT } from '../lib/root.mjs';
 import { loadRules } from './load-rules.mjs';
 import { report } from './report.mjs';
 import { warnUnstaged } from './staged.mjs';
 
-const COMMANDS = '.scaiffold/hooks/commands.sh';
 const VALIDATE = ['validate', '--all', '--strict', '--no-interactive'];
 
 // Keep OpenSpec from sending usage data, also when a project command runs it.
@@ -57,17 +56,26 @@ function validateSpecs(warnings) {
   warnings.push(`specs are not valid: run node .scaiffold/scripts/cli/openspec.mjs ${VALIDATE.join(' ')}`);
 }
 
-// Project build, lint and test commands.
+// Project build, lint and test commands, in order: the first one that fails
+// stops the rest.
 function runCommands(warnings) {
-  if (!existsSync(COMMANDS)) {
-    warnings.push(`${COMMANDS} is missing: no build, lint or test ran`);
+  let commands;
+
+  try {
+    commands = loadProject().commands ?? [];
+  } catch (error) {
+    warnings.push(`no build, lint or test ran: ${error.message}`);
     return;
   }
 
-  const { status, error } = spawnSync('sh', ['-e', COMMANDS], { stdio: 'inherit' });
+  for (const command of commands) {
+    const { status, error } = spawnSync('sh', ['-e', '-c', command], { stdio: 'inherit' });
+    if (status === 0) continue;
 
-  if (error) warnings.push(`${COMMANDS} could not run: ${error.message}`);
-  else if (status !== 0) warnings.push(`a command in ${COMMANDS} failed: see its output above and fix it`);
+    const reason = error ? `could not run: ${error.message}` : 'failed: see its output above and fix it';
+    warnings.push(`the command "${command}" of ${PROJECT} ${reason}`);
+    return;
+  }
 }
 
 process.chdir(ROOT);

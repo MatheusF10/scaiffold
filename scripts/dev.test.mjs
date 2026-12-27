@@ -10,9 +10,8 @@ const REPOSITORY = fileURLToPath(new URL('..', import.meta.url));
 
 // What the project owns inside .scaiffold/, and dev.mjs must leave alone.
 const PROJECT_FILES = [
-  '.scaiffold/context/RULES.md',
+  '.scaiffold/project.json',
   '.scaiffold/agents/scaiffold-reviewer.md',
-  '.scaiffold/hooks/commands.sh',
   '.scaiffold/hooks/commit-msg',
 ];
 
@@ -96,11 +95,11 @@ test('Scenario: Generated copy is outdated', (context) => {
   clone.dev('claude');
   assert.equal(clone.dev('--check').status, 0);
 
-  clone.write('src/tool/runtime/config/paths.json', '{}\n');
+  clone.write('src/tool/runtime/config/core.json', '{}\n');
   const { status, output } = clone.dev('--check');
 
   assert.equal(status, 1);
-  assert.match(output, /\.scaiffold\/config\/paths\.json differs from src\/: run npm run dev/);
+  assert.match(output, /\.scaiffold\/config\/core\.json differs from src\/: run npm run dev/);
 
   // The shared helpers are generated too, although they are not under runtime/.
   clone.write('src/utils/tools.mjs', `${clone.text('src/utils/tools.mjs')}// changed\n`);
@@ -110,12 +109,9 @@ test('Scenario: Generated copy is outdated', (context) => {
 test('Scenario: Generated copy is outdated, and the commit succeeds with a warning', (context) => {
   const clone = freshClone(context);
   clone.dev('claude');
-  cpSync(join(REPOSITORY, 'src/template/AGENTS.md'), join(clone.root, 'AGENTS.md'));
-  cpSync(join(REPOSITORY, 'src/template/.scaiffold/context'), join(clone.root, '.scaiffold/context'), {
-    recursive: true,
-  });
-  clone.write('.scaiffold/hooks/commands.sh', 'node scripts/dev.mjs --check\n');
-  clone.write('src/tool/runtime/config/questions.json', '[]\n');
+  clone.write('.scaiffold/project.json', JSON.stringify({ commands: ['node scripts/dev.mjs --check'] }));
+  clone.run(process.execPath, '.scaiffold/scripts/cli/context.mjs', 'render');
+  clone.write('src/tool/runtime/skills/scaiffold-build/SKILL.md', 'changed\n');
 
   clone.run('git', 'add', 'AGENTS.md');
   const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.com'];
@@ -123,5 +119,5 @@ test('Scenario: Generated copy is outdated, and the commit succeeds with a warni
 
   assert.equal(status, 0, output);
   assert.match(output, /run npm run dev/);
-  assert.match(output, /a command in \.scaiffold\/hooks\/commands\.sh failed/);
+  assert.match(output, /the command "node scripts\/dev\.mjs --check" of/);
 });

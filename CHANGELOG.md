@@ -1,5 +1,16 @@
 # Changelog
 
+## Upgrading from 3.x
+
+The next version keeps the project knowledge in `.scaiffold/project.json` and generates a block of `AGENTS.md` from it. The installer never overwrites files, so an existing project has to do this:
+
+1. Delete `.scaiffold/scripts/`, `.scaiffold/config/`, `.scaiffold/hooks/pre-commit`, `.scaiffold/skills/scaiffold-*/` and `.github/workflows/scaiffold.yml`. Keep a copy of anything you changed in them.
+2. Run `npx scaiffold@latest` with the flag for your tool, plus `--ci` if you want the workflow back.
+3. In `openspec/config.yaml`, remove the `archive` guidance and point the `context` and `apply` entries to `AGENTS.md`.
+4. In `AGENTS.md`, delete your old project, context convention and checks sections, which the block replaces.
+5. Run `/scaiffold-sync` in your AI tool: it proposes entries from `.scaiffold/context/` and `.scaiffold/hooks/commands.sh`.
+6. Delete `.scaiffold/context/` and `.scaiffold/hooks/commands.sh`.
+
 ## [3.0.0](https://github.com/MatheusF10/scaiffold/compare/v2.0.0...v3.0.0) (2026-12-25)
 
 

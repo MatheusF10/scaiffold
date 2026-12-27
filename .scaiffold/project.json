@@ -1,0 +1,49 @@
+{
+  "project": {
+    "name": "scaiffold",
+    "purpose": "A language-agnostic harness that makes development with AI coding agents structured, organised and safe",
+    "users": "Developers using Claude Code, Codex or GitHub Copilot, and contributors who change scaiffold here",
+    "stack": "Command line installer on npm in JavaScript ES modules, Node.js 22.20.0 or later, no framework; TypeScript 7 is planned"
+  },
+  "architecture": {
+    "structure": [
+      "src/template: blank files a new project starts from, never filled with this repository's knowledge",
+      "scripts/build.mjs builds src/ into dist/, the only code published; scripts/dev.mjs generates this scaffold",
+      "The build copies utils into runtime/scripts/lib, so runtime code is tested from a copy"
+    ],
+    "flows": ["Release: a push to master runs CI and merging the release pull request publishes to npm"],
+    "integrations": ["Git hooks, the npm registry, and GitHub Actions with release-please"]
+  },
+  "rules": {
+    "code": [
+      "Commit messages follow Conventional Commits",
+      "Scripts work on Windows, macOS and Linux, with LF line endings",
+      "Never overwrite a file a user's project already has; installed paths need an upgrade path to change",
+      "The scaffold stays language-agnostic: nothing installed assumes the user's stack"
+    ],
+    "quality": ["Biome lints and formats; there is no type checker yet"],
+    "boundaries": [
+      "utils imports nothing from tool or template; tool/runtime and tool/cli never import each other's code",
+      "No tool checks these boundaries yet"
+    ],
+    "security": [
+      "scaiffold collects no user data, and the usage data of the tools it runs is turned off",
+      "Scripts delete only fixed paths inside the project, never one taken from input",
+      "The published package holds only what the installer needs, never this repository's workspace",
+      "Releases use npm trusted publishing: no npm token is stored"
+    ],
+    "scanners": ["npm audit on high severity for dependencies; there is no code scanner yet"],
+    "testing": [
+      "Tests use node:test and sit next to what they test; there is no root test folder",
+      "Tests that need a repository create a temporary one and remove it afterwards"
+    ]
+  },
+  "commands": [
+    "node scripts/dev.mjs --check",
+    "npm run check",
+    "npm test",
+    "npm audit --audit-level=high",
+    "npm audit --prefix src/tool/runtime --audit-level=high"
+  ],
+  "markdown": ["src/tool/runtime/skills"]
+}

@@ -38,20 +38,6 @@ const GIT_LINES = {
   ],
 };
 
-// Added to an AGENTS.md the project already had. Without it the agent would
-// not find the context, and check.mjs would reject every commit.
-const POINTERS = {
-  'AGENTS.md': {
-    marker: '.scaiffold/context/',
-    text: `## scaiffold
-
-Project knowledge is in \`.scaiffold/context/\`: \`ARCHITECTURE.md\` (details in \`architecture/\`) and \`RULES.md\` (details in \`rules/\`). Read what the task needs.
-
-Commit checks mostly warn instead of failing: read their output, report every warning to the user and fix those your change introduced.
-`,
-  },
-};
-
 // Prints the message and stops with an error.
 function fail(message) {
   console.error(message);
@@ -102,14 +88,13 @@ function addGitLines() {
   }
 }
 
-// Adds our pointer to the files the project already had and that lack it.
-function addPointers() {
-  for (const [file, { marker, text }] of Object.entries(POINTERS)) {
-    if (read(file).includes(marker)) continue;
+// Writes the block of AGENTS.md, keeping the text the project already has there.
+function renderAgents() {
+  const { status } = spawnSync(process.execPath, ['.scaiffold/scripts/cli/context.mjs', 'render'], {
+    stdio: 'inherit',
+  });
 
-    appendFileSync(file, `\n${text}`);
-    console.log(`added a pointer to the scaffold at the end of your ${file}`);
-  }
+  if (status !== 0) fail('AGENTS.md was not written: fix what is reported above and run this command again.');
 }
 
 // Installs the tools listed in .scaiffold/package.json, leaving the root alone.
@@ -138,8 +123,7 @@ function reportKeptFiles(kept) {
   // Only worth mentioning when their config differs from ours.
   if (read(OPENSPEC_CONFIG) !== read(OPENSPEC_SOURCE)) files.push(OPENSPEC_CONFIG);
 
-  // Files with a pointer were already reported when the pointer was added.
-  for (const file of files.filter((path) => !(path in POINTERS))) {
+  for (const file of files) {
     console.log(`kept your ${file}, compare it with the scaffold's`);
   }
 }
@@ -150,7 +134,7 @@ ensureRepository();
 
 const kept = [...copyTemplate(SOURCE), ...addWorkflow(SOURCE, process.argv.includes('--ci'))];
 addGitLines();
-addPointers();
+renderAgents();
 
 installDependencies();
 initializeOpenSpec();

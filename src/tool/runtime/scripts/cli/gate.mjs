@@ -6,17 +6,16 @@
 //   node .scaiffold/scripts/cli/gate.mjs archive <change>  checks as "finish", then archives
 //
 // Each gate also checks the structure of the files of the change. "finish" and
-// "archive" require the scenarios to be named in the code, and "archive" the
-// documents of the components.
+// "archive" also require the scenarios to be named in the code.
 //
 // Prints one "error:" line per unmet condition and exits with 1. The human
 // reviews are not checked here: no script can tell that someone reviewed.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { artifactErrors, componentDocErrors, scenarioErrors } from '../lib/artifacts.mjs';
+import { artifactErrors, scenarioErrors } from '../lib/artifacts.mjs';
+import { pendingFields } from '../lib/context.mjs';
 import { read } from '../lib/files.mjs';
-import { pendingQuestions } from '../lib/interview.mjs';
 import { ROOT } from '../lib/root.mjs';
 
 const USAGE = 'usage: node .scaiffold/scripts/cli/gate.mjs build|finish|archive <change>';
@@ -38,7 +37,7 @@ function openspec(...args) {
 
 // The setup interview is over.
 function setupErrors() {
-  const pending = pendingQuestions();
+  const pending = pendingFields();
 
   return pending.length ? ['setup is not finished: run /scaiffold-setup'] : [];
 }
@@ -81,9 +80,7 @@ function errorsFor(gate, change) {
   const common = [...validationErrors(change), ...artifactErrors(folder)];
   if (gate === 'build') return [...setupErrors(), ...common];
 
-  const finished = [...common, ...openTaskErrors(folder), ...scenarioErrors(folder)];
-
-  return gate === 'finish' ? finished : [...finished, ...componentDocErrors(folder)];
+  return [...common, ...openTaskErrors(folder), ...scenarioErrors(folder)];
 }
 
 const [gate, change] = process.argv.slice(2);
