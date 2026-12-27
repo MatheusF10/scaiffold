@@ -81,7 +81,7 @@ test('Scenario: Repository documentation stays out', (context) => {
 // touched while other tests run.
 test('Scenario: Package is built', (context) => {
   const root = temporaryFolder(context);
-  for (const item of ['package.json', 'README.md', 'docs/banner.svg', 'scripts', 'src']) {
+  for (const item of ['package.json', 'README.md', 'LICENSE', 'docs/banner.svg', 'scripts', 'src']) {
     cpSync(join(REPOSITORY, item), join(root, item), { recursive: true });
   }
 
@@ -97,7 +97,7 @@ test('Scenario: Package is built', (context) => {
     assert.ok(files.includes(file), `${file} is not in the package`);
   }
 
-  const published = /^(dist\/(tool|utils|template)\/|docs\/banner\.svg$|package\.json$|README\.md$)/;
+  const published = /^(dist\/(tool|utils|template)\/|docs\/banner\.svg$|package\.json$|README\.md$|LICENSE$)/;
   assert.deepEqual(
     files.filter((file) => !published.test(file)),
     [],

@@ -15,6 +15,7 @@
     "sdd",
     "spec-driven-development"
   ],
+  "license": "MIT",
   "type": "module",
   "bin": {
     "scaiffold": "dist/tool/cli/cli.mjs"
