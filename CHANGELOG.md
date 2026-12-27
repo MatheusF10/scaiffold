@@ -11,6 +11,17 @@ The next version keeps the project knowledge in `.scaiffold/project.json` and ge
 5. Run `/scaiffold-sync` in your AI tool: it proposes entries from `.scaiffold/context/` and `.scaiffold/hooks/commands.sh`.
 6. Delete `.scaiffold/context/` and `.scaiffold/hooks/commands.sh`.
 
+## [4.0.0](https://github.com/MatheusF10/scaiffold/compare/v3.0.0...v4.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* ARCHITECTURE.md, RULES.md, the context folders, questions.json, paths.json, commands.sh and the _Pending_ markers are replaced. Installed projects keep their files and move by hand, following the upgrade steps in CHANGELOG.md.
+
+### Features
+
+* generate the project context from one project file ([f0810c4](https://github.com/MatheusF10/scaiffold/commit/f0810c4766955bc1d6700aa9813fdf09e0884c69))
+
 ## [3.0.0](https://github.com/MatheusF10/scaiffold/compare/v2.0.0...v3.0.0) (2026-12-25)
 
 
